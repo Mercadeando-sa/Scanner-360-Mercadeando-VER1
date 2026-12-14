@@ -91,6 +91,24 @@ td{padding:10px 8px;border-bottom:1px solid var(--gris);vertical-align:top}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--profundo);color:var(--blanco);padding:12px 18px;border-radius:4px;font-size:14px;max-width:90%;z-index:9;display:none}
 .toast.ver{display:block}
 .cargando{opacity:.5;pointer-events:none}
+.cuadro{display:flex;flex-direction:column;gap:8px;padding:14px 0;border-top:1px solid var(--gris)}
+.cuadro.pendiente{background:#F6F6F4;border:1px dashed var(--divisor);border-radius:4px;padding:14px}
+.tabla-scroll{overflow-x:auto}
+.tcuadro th{background:var(--azul);color:var(--blanco);border:0;text-transform:none;letter-spacing:0;font-size:13px}
+.tcuadro td{padding:7px 8px}
+.tcuadro td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tcuadro th.num{text-align:right}
+.fila-tasa td{font-size:12px;color:var(--secundario);padding-top:2px;padding-bottom:6px}
+.fila-tasa td:first-child{padding-left:20px;font-style:italic}
+td.sube{color:#0B57A8;font-weight:600} td.baja{color:var(--error);font-weight:600}
+.fila-total td{font-weight:700;border-top:1px solid var(--divisor)}
+.pie{font-size:12px;color:var(--secundario);margin:0}
+.grafico{margin:6px 0 0;display:flex;flex-direction:column;gap:6px}
+.grafico figcaption{font-size:13px;color:var(--cuerpo);font-weight:600}
+.svg{width:100%;max-width:680px;height:auto;font-family:var(--texto)}
+.svg.dona{max-width:560px}
+.t-eje{font-size:12px;fill:var(--secundario)} .t-val{font-size:12px;fill:var(--cuerpo);font-weight:600}
+.indice{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px}
 </style>
 </head>
 <body>
@@ -449,10 +467,126 @@ function pInstrumentos() {
 }
 
 function pParcial() {
-  var cu = S.caso.cuadros || [];
-  $('#contenido').innerHTML = '<div class="caja">' + (cu.length ? cu.map(function (q) {
-    return '<div><h3>' + esc(q.numero) + ' · ' + esc(q.titulo) + '</h3><p class="sec">' + esc(q.seccion) + '</p><p class="sec">Fuente: ' + esc(q.fuente) + '<br>Elaboración: Mercadeando S.A.</p></div>';
-  }).join('') : '<p class="vacio">Aquí aparecerán los cuadros y gráficos del informe a medida que se cierre cada instrumento. El motor numérico llega en el siguiente paso de la construcción.</p>') + '</div>';
+  var cu = S.caso.cuadros || [], hechos = cu.filter(function (q) { return !q.pendiente; });
+  var secciones = [];
+  cu.forEach(function (q) { var s = secciones[secciones.length - 1]; if (!s || s.nombre !== q.seccion) secciones.push(s = { nombre: q.seccion, cuadros: [] }); s.cuadros.push(q); });
+  $('#contenido').innerHTML =
+    '<div class="caja"><div class="fila"><p class="sec crece">' + (hechos.length ? hechos.length + ' cuadros y ' + hechos.filter(function (q) { return q.grafico; }).length + ' gráficos, calculados con las respuestas que han llegado. Se recalculan solos al cerrar un instrumento.' :
+      'Aún no hay cuadros. Se calculan con las respuestas de cada instrumento.') + '</p>' +
+    '<button class="btn btn-borde btn-chico" id="btn-cuadros">Actualizar cuadros</button></div>' +
+    (secciones.length > 1 ? '<div class="indice">' + secciones.map(function (s, k) { return '<a href="#sec-' + k + '">' + esc(s.nombre) + '</a>'; }).join('') + '</div>' : '') + '</div>' +
+    secciones.map(function (s, k) {
+      return '<div class="caja" id="sec-' + k + '"><h2>' + esc(s.nombre) + '</h2>' + s.cuadros.map(pintarCuadro).join('') + '</div>';
+    }).join('');
+  $('#btn-cuadros').onclick = function () {
+    var b = this, id = S.caso.caso.caso_id;
+    hacer(b, async function () { var j = await api('actualizarCuadros', { caso_id: id }); await abrirCaso(id, 'parcial'); aviso('Listo: ' + j.cuadros + ' cuadros calculados.'); });
+  };
+}
+
+function numero(v, pct) {
+  if (v === null || v === undefined || v === '') return '—';
+  if (typeof v !== 'number' && (isNaN(Number(v)) || String(v).trim() === '')) return esc(v);
+  var n = Number(v);
+  return n.toLocaleString('es-PE', { maximumFractionDigits: 1 }) + (pct ? '%' : '');
+}
+function pintarCuadro(q) {
+  if (q.pendiente) return '<div class="cuadro pendiente"><p class="eyebrow">Dato pendiente</p><p class="sec">' + esc(q.nota) + '</p></div>';
+  var t = q.tabla || { columnas: [], filas: [] }, fm = t.formato || [], tasas = t.tasas || [];
+  var esPct = function (j) { return fm.length === 1 ? (j > 0 && fm[0] === '%') : fm[j] === '%'; };
+  var colNum = t.columnas.map(function (c, j) { return j > 0 && t.filas.some(function (f) { return typeof f[j] === 'number'; }); });
+  var tabla = '<div class="tabla-scroll"><table class="tcuadro"><thead><tr>' + t.columnas.map(function (c, j) { return '<th class="' + (colNum[j] ? 'num' : '') + '">' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+    t.filas.map(function (f, i) {
+      var tasa = tasas.indexOf(i) >= 0;
+      return '<tr class="' + (tasa ? 'fila-tasa' : (f[0] === 'Total' || f[0] === 'Promedio' ? 'fila-total' : '')) + '">' + f.map(function (v, j) {
+        if (j === 0) return '<td>' + esc(v) + '</td>';
+        if (tasa) return '<td class="num ' + (v > 0 ? 'sube' : v < 0 ? 'baja' : '') + '">' + (v === null || v === '' || v === undefined ? '' : (v > 0 ? '+' : '') + numero(v, true)) + '</td>';
+        var esNum = typeof v === 'number';
+        return '<td class="' + (esNum ? 'num' : '') + '">' + (esNum ? numero(v, esPct(j)) : esc(v)) + '</td>';
+      }).join('') + '</tr>';
+    }).join('') + '</tbody></table></div>';
+  var pie = '<p class="pie">Fuente: ' + esc(q.fuente) + '. Elaboración: Mercadeando S.A.' + (q.nota ? '<br>' + esc(q.nota) : '') + '</p>';
+  var graf = q.grafico ? '<figure class="grafico"><figcaption><span class="eyebrow">' + esc(q.grafico.numero) + '</span> ' + esc(q.titulo) + '</figcaption>' + svgGrafico(q.grafico) + '</figure>' : '';
+  return '<div class="cuadro"><p class="eyebrow">' + esc(q.numero) + '</p><h3>' + esc(q.titulo) + '</h3>' + tabla + pie + graf + '</div>';
+}
+
+var PALETA = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647'];
+function svgGrafico(g) {
+  try {
+    if (g.tipo === 'dona') return svgDona(g);
+    if (g.tipo === 'mapa') return svgMapa(g);
+    var anual = g.series.length === 1 && g.etiquetas.every(function (e) { return /^\d{4}$/.test(e); });
+    return anual ? svgColumnas(g) : svgBarras(g);
+  } catch (e) { return ''; }
+}
+function fmtG(v, g) { return numero(v, g.unidad === '%'); }
+function svgColumnas(g) {
+  var v = g.series[0].valores.map(function (x) { return Number(x) || 0; }), W = 560, H = 240, pi = 16, ab = 28, ar = 22;
+  var max = Math.max.apply(null, v.concat([0])) || 1, n = v.length, ancho = (W - pi * 2) / n, bw = Math.min(56, ancho * 0.55);
+  var y = function (x) { return ar + (H - ar - ab) * (1 - x / max); };
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" class="svg" role="img" aria-label="' + esc(g.series[0].nombre) + ' por año">' +
+    '<line x1="' + pi + '" x2="' + (W - pi) + '" y1="' + (H - ab) + '" y2="' + (H - ab) + '" stroke="#C9C8C4"/>' +
+    v.map(function (x, i) {
+      var cx = pi + ancho * i + ancho / 2, top = y(x), h = H - ab - top;
+      return '<g><title>' + esc(g.etiquetas[i]) + ': ' + fmtG(x, g) + '</title>' +
+        '<path d="' + barraV(cx - bw / 2, top, bw, h) + '" fill="#003764"/>' +
+        '<text x="' + cx + '" y="' + (top - 6) + '" text-anchor="middle" class="t-val">' + fmtG(x, g) + '</text>' +
+        '<text x="' + cx + '" y="' + (H - 9) + '" text-anchor="middle" class="t-eje">' + esc(g.etiquetas[i]) + '</text></g>';
+    }).join('') + '</svg>';
+}
+function barraV(x, y, w, h) { var r = Math.min(4, h, w / 2); if (h <= 0) return ''; return 'M' + x + ',' + (y + h) + 'V' + (y + r) + 'Q' + x + ',' + y + ' ' + (x + r) + ',' + y + 'H' + (x + w - r) + 'Q' + (x + w) + ',' + y + ' ' + (x + w) + ',' + (y + r) + 'V' + (y + h) + 'Z'; }
+function barraH(x, y, w, h) { var r = Math.min(4, w, h / 2); if (w <= 0) return ''; return 'M' + x + ',' + y + 'H' + (x + w - r) + 'Q' + (x + w) + ',' + y + ' ' + (x + w) + ',' + (y + r) + 'V' + (y + h - r) + 'Q' + (x + w) + ',' + (y + h) + ' ' + (x + w - r) + ',' + (y + h) + 'H' + x + 'Z'; }
+function svgBarras(g) {
+  var ns = g.series.length, n = g.etiquetas.length, bh = ns > 1 ? 12 : 18, gap = 2, fila = ns * bh + (ns - 1) * gap + 16;
+  var W = 640, et = 230, der = 70, ley = ns > 1 ? 26 : 0, H = ley + n * fila + 4;
+  var todos = [].concat.apply([], g.series.map(function (s) { return s.valores.map(Number); }));
+  var max = g.max || (g.unidad === '%' ? Math.max(100, Math.max.apply(null, todos)) : Math.max.apply(null, todos.concat([0]))) || 1;
+  var x = function (v) { return (W - et - der) * (v / max); };
+  var colores = ns > 1 ? PALETA : ['#003764'];
+  var leyenda = ns > 1 ? g.series.map(function (s, k) { return '<rect x="' + (et + k * 130) + '" y="4" width="12" height="12" rx="2" fill="' + colores[k] + '"/><text x="' + (et + k * 130 + 18) + '" y="14" class="t-eje">' + esc(s.nombre) + '</text>'; }).join('') : '';
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" class="svg" role="img" aria-label="Gráfico de barras">' + leyenda +
+    g.etiquetas.map(function (e, i) {
+      var y0 = ley + i * fila + 8, lab = String(e).length > 34 ? String(e).slice(0, 33) + '…' : e;
+      return '<text x="' + (et - 10) + '" y="' + (y0 + (ns * bh + (ns - 1) * gap) / 2 + 4) + '" text-anchor="end" class="t-eje"><title>' + esc(e) + '</title>' + esc(lab) + '</text>' +
+        g.series.map(function (s, k) {
+          var v = Number(s.valores[i]) || 0, yy = y0 + k * (bh + gap);
+          return '<g><title>' + esc(e) + (ns > 1 ? ' · ' + esc(s.nombre) : '') + ': ' + fmtG(v, g) + '</title><path d="' + barraH(et, yy, x(v), bh) + '" fill="' + colores[k] + '"/>' +
+            '<text x="' + (et + x(v) + 6) + '" y="' + (yy + bh - 3) + '" class="t-val">' + fmtG(v, g) + '</text></g>';
+        }).join('');
+    }).join('') + '<line x1="' + et + '" x2="' + et + '" y1="' + ley + '" y2="' + H + '" stroke="#C9C8C4"/></svg>';
+}
+function svgDona(g) {
+  var v = g.series[0].valores.map(function (x) { return Math.max(0, Number(x) || 0); }), tot = v.reduce(function (a, b) { return a + b; }, 0) || 1;
+  var R = 80, r = 50, cx = 100, cy = 100, a = -Math.PI / 2, W = 560, H = Math.max(200, 30 + v.length * 26);
+  var arcos = v.map(function (x, i) {
+    var ang = x / tot * Math.PI * 2; if (!x) return '';
+    var a2 = a + ang, large = ang > Math.PI ? 1 : 0;
+    var p = function (rad, t) { return (cx + rad * Math.cos(t)).toFixed(2) + ',' + (cy + rad * Math.sin(t)).toFixed(2); };
+    var d = ang >= Math.PI * 2 - 1e-6 ? 'M' + p(R, a) + 'A' + R + ',' + R + ' 0 1 1 ' + p(R, a + Math.PI) + 'A' + R + ',' + R + ' 0 1 1 ' + p(R, a) + 'M' + p(r, a) + 'A' + r + ',' + r + ' 0 1 0 ' + p(r, a + Math.PI) + 'A' + r + ',' + r + ' 0 1 0 ' + p(r, a) + 'Z'
+      : 'M' + p(R, a) + 'A' + R + ',' + R + ' 0 ' + large + ' 1 ' + p(R, a2) + 'L' + p(r, a2) + 'A' + r + ',' + r + ' 0 ' + large + ' 0 ' + p(r, a) + 'Z';
+    a = a2;
+    return '<path d="' + d + '" fill="' + PALETA[i % PALETA.length] + '" stroke="#fff" stroke-width="2" fill-rule="evenodd"><title>' + esc(g.etiquetas[i]) + ': ' + fmtG(x, g) + ' (' + numero(x / tot * 100, true) + ')</title></path>';
+  }).join('');
+  var ley = g.etiquetas.map(function (e, i) {
+    var y = 24 + i * 26;
+    return '<rect x="220" y="' + (y - 11) + '" width="12" height="12" rx="2" fill="' + PALETA[i % PALETA.length] + '"/><text x="240" y="' + y + '" class="t-eje">' + esc(String(e).slice(0, 48)) + '</text>' +
+      '<text x="' + (W - 10) + '" y="' + y + '" text-anchor="end" class="t-val">' + numero(v[i] / tot * 100, true) + '</text>';
+  }).join('');
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" class="svg dona" role="img" aria-label="Gráfico de dona">' + arcos + ley + '</svg>';
+}
+function svgMapa(g) {
+  var W = 560, H = 360, m = 40, pts = g.puntos || [];
+  var X = function (v) { return m + (W - 2 * m) * (Number(v) + 5) / 10; }, Y = function (v) { return H - m - (H - 2 * m) * (Number(v) + 5) / 10; };
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" class="svg" role="img" aria-label="Mapa de posicionamiento">' +
+    '<rect x="' + m + '" y="' + m + '" width="' + (W - 2 * m) + '" height="' + (H - 2 * m) + '" fill="none" stroke="#EDECEA"/>' +
+    '<line x1="' + X(0) + '" x2="' + X(0) + '" y1="' + m + '" y2="' + (H - m) + '" stroke="#C9C8C4"/><line x1="' + m + '" x2="' + (W - m) + '" y1="' + Y(0) + '" y2="' + Y(0) + '" stroke="#C9C8C4"/>' +
+    '<text x="' + (W - m) + '" y="' + (H - m + 18) + '" text-anchor="end" class="t-eje">' + esc(g.ejeX) + ' más alto →</text>' +
+    '<text x="' + m + '" y="' + (H - m + 18) + '" class="t-eje">← ' + esc(g.ejeX).toLowerCase() + ' más bajo</text>' +
+    '<text x="' + m + '" y="' + (m - 10) + '" class="t-eje">↑ ' + esc(g.ejeY) + ' mejor (abajo: peor)</text>' +
+    pts.map(function (p) {
+      return '<g><title>' + esc(p.nombre) + ': ' + esc(g.ejeX) + ' ' + p.x + ', ' + esc(g.ejeY) + ' ' + p.y + '</title><circle cx="' + X(p.x) + '" cy="' + Y(p.y) + '" r="7" fill="' + (p.propia ? '#003764' : '#257de0') + '" stroke="#fff" stroke-width="2"/>' +
+        '<text x="' + (X(p.x) + 11) + '" y="' + (Y(p.y) + 4) + '" class="t-val">' + esc(p.nombre) + '</text></g>';
+    }).join('') + '</svg>';
 }
 
 function instruccion(texto) {
