@@ -6,6 +6,11 @@
 <meta name="theme-color" content="#003764">
 <title>Panel · Scanner 360</title>
 <link rel="icon" href="icono-192.png">
+<link rel="manifest" href="manifest-panel.json">
+<link rel="apple-touch-icon" href="icono-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Panel 360">
+<meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lato:wght@700;900&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="config.js"></script>
@@ -131,8 +136,12 @@ function fecha(iso) { if (!iso) return ''; var d = new Date(iso); return isNaN(d
 async function api(accion, datos) {
   if (!API || API.indexOf('http') !== 0) throw new Error('Falta configurar la dirección del servidor (config.js).');
   var cuerpo = Object.assign({ tipo: 'panel', accion: accion, codigo: CRED.codigo, pin: CRED.pin }, datos || {});
-  var r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(cuerpo) });
-  var j = await r.json();
+  var ctrl = new AbortController(), t = setTimeout(function () { ctrl.abort(); }, 45000), r, j;
+  try {
+    r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(cuerpo), signal: ctrl.signal });
+  } catch (e) { throw new Error(e.name === 'AbortError' ? 'El servidor tardó demasiado. Vuelve a intentarlo.' : 'No se pudo conectar con el servidor. Revisa tu internet y que la implementación de Apps Script tenga acceso "Cualquier usuario".'); }
+  finally { clearTimeout(t); }
+  try { j = await r.json(); } catch (e) { throw new Error('El servidor no respondió como se esperaba. Revisa que la implementación de Apps Script tenga acceso "Cualquier usuario".'); }
   if (!j.ok) throw new Error(j.error || 'No se pudo completar.');
   return j;
 }
@@ -157,7 +166,9 @@ $('#form-ingreso').addEventListener('submit', async function (ev) {
   ev.preventDefault();
   CRED = { codigo: $('#codigo').value.trim().toUpperCase(), pin: $('#pin').value.trim() };
   $('#error-ingreso').textContent = '';
+  var b = $('#btn-ingresar'); b.disabled = true; b.textContent = 'Ingresando…';
   try { await iniciar(); } catch (e) { $('#error-ingreso').textContent = e.message; }
+  finally { b.disabled = false; b.textContent = 'Ingresar'; }
 });
 $('#btn-salir').addEventListener('click', function () { sessionStorage.removeItem('panel'); CRED = null; location.reload(); });
 $('#btn-recargar').addEventListener('click', function () { hacer(this, async function () { await cargar(); if (S.caso) await abrirCaso(S.caso.caso.caso_id, S.pestana); else pintar(); aviso('Actualizado.'); }); });
@@ -178,7 +189,8 @@ async function cargar() {
 function pintarNav() {
   var pend = S.casos.reduce(function (a, c) { return a + (c.por_aprobar || 0); }, 0);
   var items = [['casos', S.yo.rol === 'admin' ? 'Tablero' : 'Mis casos']];
-  if (S.yo.rol === 'admin') items.push(['empresas', 'Empresas'], ['equipo', 'Equipo']);
+  items.push(['empresas', S.yo.rol === 'admin' ? 'Empresas' : 'Registrar empresa']);
+  if (S.yo.rol === 'admin') items.push(['equipo', 'Equipo']);
   items.push(['aprobaciones', 'Aprobaciones' + (pend ? '<span class="num">' + pend + '</span>' : '')]);
   $('#nav').innerHTML = items.map(function (i) {
     return '<button data-v="' + i[0] + '" class="' + (S.vista === i[0] && !S.caso ? 'activa' : '') + '">' + i[1] + '</button>';
@@ -218,7 +230,7 @@ function pintarCasos() {
   }
   $('#vista').innerHTML = '<div><p class="eyebrow">Scanner Comercial 360®</p><h1>' + (S.yo.rol === 'admin' ? 'Tablero' : 'Mis casos') + '</h1></div>' + filtros +
     (cs.length ? '<div class="rejilla">' + cs.map(tarjetaCaso).join('') + '</div>' :
-      '<p class="vacio">' + (S.yo.rol === 'admin' ? 'No hay casos. Crea una empresa en la pestaña Empresas.' : 'Aún no tienes empresas asignadas.') + '</p>') +
+      '<p class="vacio">Aún no hay casos. Registra una empresa con su RUC en la pestaña ' + (S.yo.rol === 'admin' ? 'Empresas' : 'Registrar empresa') + '.</p>') +
     '<p class="sec">El día se cuenta desde el alta. Ámbar desde el día 45 y rojo desde el 60, el máximo del método.</p>';
   if ($('#f-cons')) { $('#f-cons').onchange = function () { S.filtro.consultor = this.value; pintar(); }; $('#f-etapa').onchange = function () { S.filtro.etapa = this.value; pintar(); }; }
   document.querySelectorAll('[data-caso]').forEach(function (b) { b.onclick = function () { hacer(null, function () { return abrirCaso(b.dataset.caso, 'ficha'); }); }; });
@@ -231,23 +243,39 @@ function opcionesConsultor(sel) {
   }).join('');
 }
 function pintarEmpresas() {
-  $('#vista').innerHTML = '<h1>Empresas</h1>' +
-    '<form class="caja" id="form-empresa"><h2>Nueva empresa</h2><div class="form">' +
+  var admin = S.yo.rol === 'admin';
+  $('#vista').innerHTML = '<h1>' + (admin ? 'Empresas' : 'Registrar empresa') + '</h1>' +
+    '<form class="caja" id="form-empresa"><h2>Nueva empresa</h2><p class="sec">Escribe el RUC y pulsa Buscar en SUNAT: se llenan la razón social, la dirección y los datos de referencia para la ficha.</p>' +
+    '<div class="fila" style="align-items:flex-end"><div class="campo" style="max-width:260px;flex:1"><label>RUC *</label><input name="ruc" inputmode="numeric" maxlength="11" required></div>' +
+    '<button class="btn btn-borde" type="button" id="btn-ruc">Buscar en SUNAT</button></div><div id="sunat" class="sec"></div><div class="form">' +
     '<div class="campo"><label>Razón social *</label><input name="razon_social" required></div>' +
-    '<div class="campo"><label>RUC</label><input name="ruc" inputmode="numeric" maxlength="11"></div>' +
     '<div class="campo"><label>Dirección</label><input name="direccion"></div>' +
     '<div class="campo"><label>Contacto designado</label><input name="contacto" placeholder="Nombre, cargo, celular"></div>' +
-    '<div class="campo"><label>Consultor</label><select name="consultor">' + opcionesConsultor('') + '</select></div>' +
-    '</div><div><button class="btn btn-azul" type="submit">Crear empresa</button></div><p class="sec">El resto de la ficha lo completa el consultor.</p></form>' +
-    '<div class="caja"><h2>Todas las empresas</h2><table><thead><tr><th>Empresa</th><th>RUC</th><th>Consultor</th><th>Etapa</th><th>Estado</th></tr></thead><tbody>' +
+    (admin ? '<div class="campo"><label>Consultor</label><select name="consultor">' + opcionesConsultor('') + '</select></div>' : '') +
+    '<input type="hidden" name="rubro_sunat"><input type="hidden" name="trabajadores_sunat"><input type="hidden" name="inicio_sunat">' +
+    '</div><div><button class="btn btn-azul" type="submit">Registrar empresa</button></div>' +
+    '<p class="sec">Al registrarla se arma el cuestionario a Gerencia para la entrevista con el dueño. Los rasgos de la ficha se completan después, con lo que salga de esa entrevista.' + (admin ? '' : ' La empresa queda asignada a ti.') + '</p></form>' +
+    '<div class="caja"><h2>' + (admin ? 'Todas las empresas' : 'Mis empresas') + '</h2><table><thead><tr><th>Empresa</th><th>RUC</th><th>Consultor</th><th>Etapa</th><th>Estado</th></tr></thead><tbody>' +
     (S.casos.map(function (c) {
       return '<tr><td><a href="#" data-caso="' + esc(c.caso_id) + '">' + esc(c.razon_social) + '</a><div class="sec">' + esc(c.caso_id) + '</div></td><td>' + esc(c.ruc) + '</td>' +
-        '<td><select data-asignar="' + esc(c.caso_id) + '">' + opcionesConsultor(c.consultor) + '</select></td><td>' + esc(c.etapa) + '</td>' +
+        '<td>' + (admin ? '<select data-asignar="' + esc(c.caso_id) + '">' + opcionesConsultor(c.consultor) + '</select>' : esc(S.yo.nombre)) + '</td><td>' + esc(c.etapa) + '</td>' +
         '<td><select data-estado="' + esc(c.caso_id) + '"><option' + (c.estado !== 'cerrado' ? ' selected' : '') + ' value="activo">Activo</option><option value="cerrado"' + (c.estado === 'cerrado' ? ' selected' : '') + '>Cerrado</option></select></td></tr>';
     }).join('') || '<tr><td colspan="5" class="vacio">Sin empresas todavía.</td></tr>') + '</tbody></table></div>';
-  $('#form-empresa').onsubmit = function (ev) {
-    ev.preventDefault(); var f = new FormData(this), btn = this.querySelector('button');
-    hacer(btn, async function () { var j = await api('crearCaso', { caso: Object.fromEntries(f) }); await cargar(); aviso('Empresa creada: ' + j.caso_id); pintar(); });
+  var fe = $('#form-empresa');
+  $('#btn-ruc').onclick = function () {
+    var b = this; $('#sunat').textContent = '';
+    hacer(b, async function () {
+      var x = (await api('buscarRuc', { ruc: fe.ruc.value })).sunat;
+      fe.razon_social.value = x.razon_social || fe.razon_social.value; fe.direccion.value = x.direccion || fe.direccion.value;
+      fe.rubro_sunat.value = x.actividad || ''; fe.trabajadores_sunat.value = x.trabajadores || ''; fe.inicio_sunat.value = x.anio_inicio || '';
+      $('#sunat').innerHTML = [x.estado && ('Estado: <strong>' + esc(x.estado) + '</strong>'), x.condicion && ('Condición: <strong>' + esc(x.condicion) + '</strong>'),
+        x.actividad && ('Actividad: ' + esc(x.actividad)), x.trabajadores && ('Trabajadores: ' + esc(x.trabajadores)), x.anio_inicio && ('Inicio de actividades: ' + esc(x.anio_inicio))].filter(Boolean).join(' · ');
+      if (x.estado && x.estado !== 'ACTIVO') aviso('Ojo: el RUC figura como ' + x.estado + '.');
+    });
+  };
+  fe.onsubmit = function (ev) {
+    ev.preventDefault(); var f = new FormData(this), btn = this.querySelector('button[type=submit]');
+    hacer(btn, async function () { var j = await api('crearCaso', { caso: Object.fromEntries(f) }); await cargar(); aviso('Empresa registrada. Ya está listo el cuestionario a Gerencia.'); await abrirCaso(j.caso_id, 'instrumentos'); });
   };
   document.querySelectorAll('[data-asignar]').forEach(function (s) { s.onchange = function () { var v = s.value; if (!v) return; hacer(s, async function () { await api('asignarCaso', { caso_id: s.dataset.asignar, consultor: v }); await cargar(); aviso('Caso asignado.'); }); }; });
   document.querySelectorAll('[data-estado]').forEach(function (s) { s.onchange = function () { hacer(s, async function () { await api('editarCaso', { caso_id: s.dataset.estado, caso: { estado: s.value } }); await cargar(); aviso('Estado guardado.'); }); }; });
@@ -320,7 +348,12 @@ function sel(nombre, valor, opciones) {
 function pFicha() {
   var f = S.caso.ficha || {}, sn = [['SI', 'Sí'], ['NO', 'No']];
   var area = function (n, l, ayuda) { return '<div class="campo"><label>' + l + '</label><textarea name="' + n + '">' + esc(lineas(f[n]).join('\n')) + '</textarea><small>' + ayuda + '</small></div>'; };
-  $('#contenido').innerHTML = '<form class="caja" id="form-ficha"><p class="sec">La ficha decide qué instrumentos aplican y personaliza las encuestas. Las listas van una por línea.</p>' +
+  var antes = S.caso.caso.etapa === 'Entrevista con Gerencia';
+  $('#contenido').innerHTML = '<form class="caja" id="form-ficha">' +
+    (antes ? '<div class="nota">Esta ficha se completa <strong>después de la entrevista con el dueño</strong>. Primero aplica el cuestionario a Gerencia: está en la app de encuestas y en la pestaña Instrumentos.</div>' :
+      !S.caso.ficha ? '<div class="nota">La entrevista ya llegó. Revisa la ficha (lo que viene de la entrevista está en celeste), marca los encuestadores y pulsa <strong>Confirmar y crear encuestas</strong>.</div>' : '') +
+    '<div class="fila"><p class="sec crece">La ficha decide qué instrumentos aplican y personaliza las encuestas. Las listas van una por línea.</p>' +
+    '<button class="btn btn-borde btn-chico" type="button" id="btn-sugerir">Traer respuestas de la entrevista</button></div><div id="sugerencia" class="sec"></div>' +
     '<h3>Rasgos de la empresa</h3><div class="form">' +
     '<div class="campo"><label>Año del estudio</label><input name="anio_estudio" inputmode="numeric" maxlength="4" value="' + esc(f.anio_estudio || new Date().getFullYear()) + '"></div>' +
     '<div class="campo"><label>Año de inicio de operaciones *</label><input name="anio_inicio" inputmode="numeric" maxlength="4" value="' + esc(f.anio_inicio) + '"><small>Si tiene menos de 5 años, las series se acortan</small></div>' +
@@ -338,22 +371,47 @@ function pFicha() {
     area('atributos', 'Atributos a calificar', 'Vacío = los del formato oficial') +
     area('material_promocional', 'Material promocional', 'Para las preguntas de recordación') +
     area('hipotesis', 'Hipótesis de la Gerencia', 'Se validan con clientes y benchmark') +
-    '</div><div class="fila"><button class="btn btn-azul" type="submit">Guardar ficha</button>' +
-    (f.actualizada ? '<span class="sec">Guardada el ' + fecha(f.actualizada) + '</span>' : '') + '</div></form>';
+    '</div>' + (S.caso.ficha ? '<div class="fila"><button class="btn btn-azul" type="submit">Guardar ficha</button>' +
+      (f.actualizada ? '<span class="sec">Guardada el ' + fecha(f.actualizada) + '</span>' : '') + '</div>' :
+      '<h3>Encuestadores para clientes y benchmark</h3><div class="chips">' + (S.usuarios.filter(function (u) { return u.rol === 'encuestador' && u.activo; }).map(function (u) {
+        return '<label class="chip"><input type="checkbox" name="enc" value="' + esc(u.codigo) + '"> ' + esc(u.nombre || u.codigo) + '</label>';
+      }).join('') || '<span class="sec">No hay encuestadores activos; puedes asignarlos después en Instrumentos.</span>') + '</div>' +
+      '<div class="fila"><button class="btn btn-azul" type="submit">Confirmar y crear encuestas</button><span class="sec">Guarda la ficha, crea las encuestas que aplican y las asigna.</span></div>') + '</form>';
   var form = $('#form-ficha');
   var verSector = function () { $('#c-sector').classList.toggle('oculto', form.b2b_b2c.value === 'B2C'); };
   form.b2b_b2c.onchange = verSector; verSector();
+  var sugerir = function (b, silencio) {
+    return hacer(b, async function () {
+      var j = await api('sugerirFicha', { caso_id: S.caso.caso.caso_id }), sg = j.sugerida, n = 0;
+      Object.keys(sg).forEach(function (k) {
+        var el = form[k]; if (!el || !sg[k]) return;
+        if (silencio && el.value) return;
+        el.value = el.tagName === 'TEXTAREA' ? lineas(sg[k]).join('\n') : sg[k]; el.style.background = '#EAF6FC'; n++;
+      });
+      verSector();
+      $('#sugerencia').textContent = n ? (j.desde_entrevista ? 'Se llenaron ' + n + ' campos con las respuestas de la entrevista con Gerencia (en celeste). Revísalos y completa A quién vende.' :
+        'Aún no hay respuestas de la entrevista. Se llenaron ' + n + ' campos con los datos de SUNAT (en celeste).') : (j.desde_entrevista ? '' : 'Aún no hay respuestas de la entrevista con Gerencia.');
+    });
+  };
+  $('#btn-sugerir').onclick = function () { sugerir(this, false); };
+  if (!S.caso.ficha) sugerir(null, true);
   form.onsubmit = function (ev) {
-    ev.preventDefault(); var d = Object.fromEntries(new FormData(form)), btn = form.querySelector('button');
+    ev.preventDefault(); var d = Object.fromEntries(new FormData(form)), btn = form.querySelector('button[type=submit]');
     ['lineas', 'tipos_cliente', 'competidores', 'atributos', 'material_promocional', 'hipotesis'].forEach(function (k) { d[k] = lineas(d[k]).join('; '); });
-    hacer(btn, async function () { await api('guardarFichaEmpresa', { caso_id: S.caso.caso.caso_id, ficha: d }); await abrirCaso(S.caso.caso.caso_id, 'instrumentos'); aviso('Ficha guardada. Revisa los instrumentos.'); });
+    var encs = Array.from(form.querySelectorAll('[name=enc]:checked')).map(function (x) { return x.value; }); delete d.enc;
+    var id = S.caso.caso.caso_id;
+    if (!S.caso.ficha) return hacer(btn, async function () {
+      var j = await api('confirmarFicha', { caso_id: id, ficha: d, encuestadores: encs }); await cargar(); await abrirCaso(id, 'instrumentos');
+      aviso('Listo: ' + (j.creados.length) + ' encuestas creadas' + (encs.length ? ' y asignadas.' : '. Asigna encuestadores en esta tabla.') + (j.avisos.length ? ' Ojo: ' + j.avisos.join('; ') : ''));
+    });
+    hacer(btn, async function () { await api('guardarFichaEmpresa', { caso_id: id, ficha: d }); await abrirCaso(id, 'instrumentos'); aviso('Ficha guardada. Si cambió algún instrumento, pulsa Generar encuestas del caso.'); });
   };
 }
 
 function pInstrumentos() {
   var c = S.caso.caso, enc = S.usuarios.filter(function (u) { return u.rol === 'encuestador' && u.activo; });
-  if (!S.caso.ficha) { $('#contenido').innerHTML = '<p class="vacio">Primero guarda la ficha de la empresa.</p>'; return; }
   $('#contenido').innerHTML = '<div class="caja">' +
+    (!S.caso.ficha ? '<div class="nota">Por ahora solo está el cuestionario a Gerencia, para la entrevista con el dueño. Ábrelo en la app de encuestas. Después de la entrevista, completa la ficha y aquí aparecerán los demás instrumentos.</div>' : '') +
     (/^Generar encuestas/.test(c.etapa) ? '<div class="nota">Las encuestas de este caso aún no se generan. Al generarlas, aparecen en la app de campo para ti y para los encuestadores que asignes.</div><div><button class="btn btn-azul" id="btn-generar">Generar encuestas del caso</button></div>' : '') +
     '<table><thead><tr><th>Instrumento</th><th>Estado</th><th>Avance</th><th>Encuestadores</th><th></th></tr></thead><tbody>' +
     c.instrumentos.map(function (i) {
@@ -444,9 +502,14 @@ function pFinal() {
 
 /* ---------- arranque ---------- */
 (async function () {
-  CRED = credGuardadas();
-  if (CRED) { try { await iniciar(); return; } catch (e) { sessionStorage.removeItem('panel'); $('#error-ingreso').textContent = e.message; } }
   $('#ingreso').classList.remove('oculto');
+  CRED = credGuardadas();
+  if (CRED) {
+    $('#codigo').value = CRED.codigo; $('#error-ingreso').textContent = 'Conectando con el servidor…';
+    $('#btn-ingresar').disabled = true;
+    try { await iniciar(); $('#error-ingreso').textContent = ''; } catch (e) { sessionStorage.removeItem('panel'); $('#error-ingreso').textContent = e.message; }
+    finally { $('#btn-ingresar').disabled = false; }
+  }
 })();
 </script>
 </body>
