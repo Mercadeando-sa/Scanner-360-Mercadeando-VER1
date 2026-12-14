@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#003764">
+<title>Panel · Scanner 360</title>
+<link rel="icon" href="icono-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@700;900&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<style>
+:root{
+  --azul:#003764; --celeste:#00A0DF; --celeste-texto:#006E9A; --plomo:#D8D8D8; --profundo:#00162B; --oscuro:#051C2C;
+  --gris:#EDECEA; --blanco:#FFFFFF; --cuerpo:#2C3B46; --secundario:#5A6B7A; --divisor:#C9C8C4; --divisor-osc:#1E3A55;
+  --ok:#0B7A4B; --ambar:#8A5A00; --error:#B3261E;
+  --titulos:Lato,"Helvetica Neue",Arial,sans-serif; --texto:Montserrat,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--gris);color:var(--cuerpo);font-family:var(--texto);font-size:15px}
+button,input,textarea,select{font:inherit}
+h1,h2,h3{font-family:var(--titulos);font-weight:900;color:var(--azul);margin:0;line-height:1.2}
+h1{font-size:26px} h2{font-size:20px} h3{font-size:16px;font-weight:700}
+a{color:var(--celeste-texto)}
+.eyebrow{margin:0;font-family:var(--titulos);font-weight:700;font-size:12px;letter-spacing:.1em;color:var(--celeste-texto);text-transform:uppercase}
+.oculto{display:none!important}
+.btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:4px;font-family:var(--titulos);font-weight:900;font-size:15px;cursor:pointer;padding:0 18px;text-decoration:none}
+.btn-azul{background:var(--azul);color:var(--blanco)}
+.btn-celeste{background:var(--celeste);color:var(--profundo)}
+.btn-borde{background:transparent;border:1px solid var(--azul);color:var(--azul);font-weight:700}
+.btn-chico{min-height:34px;padding:0 12px;font-size:13px}
+.btn-peligro{background:transparent;border:1px solid var(--error);color:var(--error);font-weight:700}
+.btn:disabled{opacity:.45;cursor:default}
+
+/* ingreso */
+#ingreso{min-height:100vh;background:var(--profundo);color:var(--blanco);display:flex;align-items:center;justify-content:center;padding:24px}
+#ingreso form{width:100%;max-width:380px;display:flex;flex-direction:column;gap:16px}
+#ingreso label{font-size:13px;font-weight:600;color:var(--plomo)}
+#ingreso input{height:50px;padding:0 14px;border:1px solid var(--divisor-osc);border-radius:4px;background:var(--oscuro);color:var(--blanco);width:100%}
+#ingreso h1{color:var(--blanco)} #ingreso .eyebrow{color:var(--celeste)}
+.error{color:#FFB4AB;min-height:20px;margin:0;font-size:14px}
+
+/* estructura */
+header{background:var(--azul);color:var(--blanco);padding:14px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header .quien{font-size:13px;color:var(--plomo)} header .crece{flex:1}
+header .btn-borde{border-color:var(--plomo);color:var(--blanco)}
+nav{background:var(--profundo);display:flex;gap:4px;padding:0 16px;overflow-x:auto}
+nav button{background:none;border:0;color:var(--plomo);padding:14px 14px;cursor:pointer;font-family:var(--titulos);font-weight:700;font-size:14px;border-bottom:3px solid transparent;white-space:nowrap}
+nav button.activa{color:var(--blanco);border-bottom-color:var(--celeste)}
+nav .num{background:var(--celeste);color:var(--profundo);border-radius:10px;padding:1px 7px;font-size:12px;margin-left:6px}
+main{max-width:1180px;margin:0 auto;padding:24px;display:flex;flex-direction:column;gap:18px}
+.caja{background:var(--blanco);padding:20px;border-radius:4px;display:flex;flex-direction:column;gap:14px}
+.fila{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.crece{flex:1}
+.sec{color:var(--secundario);font-size:13px;margin:0}
+.rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.tarjeta{background:var(--blanco);border-radius:4px;padding:18px;display:flex;flex-direction:column;gap:10px;cursor:pointer;border:2px solid transparent;text-align:left;color:inherit}
+.tarjeta:hover{border-color:var(--celeste)}
+.tarjeta .titulo{font-family:var(--titulos);font-weight:700;font-size:17px;color:var(--azul)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:12px;padding:3px 8px;border-radius:12px;background:var(--gris);color:var(--cuerpo);white-space:nowrap}
+.chip.cerrado{background:#DDF1E6;color:var(--ok)} .chip.en-curso{background:#DCEFF9;color:var(--celeste-texto)}
+.chip.no-aplica{background:transparent;color:var(--secundario);text-decoration:line-through} .chip.pendiente{background:var(--gris)}
+.dias{font-size:12px;font-weight:700} .dias.ambar{color:var(--ambar)} .dias.rojo{color:var(--error)}
+.etapa{font-size:13px;font-weight:600;color:var(--celeste-texto)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--secundario);padding:8px;border-bottom:1px solid var(--divisor)}
+td{padding:10px 8px;border-bottom:1px solid var(--gris);vertical-align:top}
+.form{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.form .ancho{grid-column:1 / -1}
+.campo{display:flex;flex-direction:column;gap:6px}
+.campo label{font-size:13px;font-weight:600}
+.campo small{color:var(--secundario);font-size:12px}
+.campo input,.campo select,.campo textarea{border:1px solid var(--divisor);border-radius:4px;padding:10px 12px;background:var(--blanco);color:var(--cuerpo);width:100%}
+.campo textarea{min-height:84px;resize:vertical}
+.campo input:focus,.campo select:focus,.campo textarea:focus{outline:2px solid var(--celeste);outline-offset:0}
+.pestanas{display:flex;gap:4px;border-bottom:1px solid var(--divisor);overflow-x:auto}
+.pestanas button{background:none;border:0;padding:10px 14px;cursor:pointer;font-family:var(--titulos);font-weight:700;color:var(--secundario);border-bottom:3px solid transparent;white-space:nowrap}
+.pestanas button.activa{color:var(--azul);border-bottom-color:var(--celeste)}
+.propuesta{border:1px solid var(--divisor);border-radius:4px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.propuesta.aprobada,.propuesta.editada{border-color:var(--ok)} .propuesta.rechazada{opacity:.6}
+.nota{background:#FFF7E0;border-left:4px solid var(--ambar);padding:12px 14px;font-size:14px}
+.copiar{font-family:monospace;background:var(--gris);padding:8px 10px;border-radius:4px}
+.vacio{color:var(--secundario);font-style:italic}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--profundo);color:var(--blanco);padding:12px 18px;border-radius:4px;font-size:14px;max-width:90%;z-index:9;display:none}
+.toast.ver{display:block}
+.cargando{opacity:.5;pointer-events:none}
+</style>
+</head>
+<body>
+
+<section id="ingreso" class="oculto">
+  <form id="form-ingreso" novalidate>
+    <img src="logo-negativo.png" alt="Mercadeando" width="180">
+    <p class="eyebrow">Scanner Comercial 360® · Panel</p>
+    <h1>Ingresa con tu código</h1>
+    <div><label for="codigo">Código</label><input id="codigo" autocapitalize="characters" autocomplete="username" required></div>
+    <div><label for="pin">PIN</label><input id="pin" type="password" inputmode="numeric" autocomplete="current-password" required></div>
+    <p class="error" id="error-ingreso" role="alert"></p>
+    <button class="btn btn-celeste" type="submit" id="btn-ingresar">Ingresar</button>
+    <a href="index.html" style="color:var(--plomo);font-size:13px">Ir a la app de encuestas</a>
+  </form>
+</section>
+
+<div id="app" class="oculto">
+  <header>
+    <img src="logo-negativo.png" alt="Mercadeando" width="130">
+    <div><div style="font-family:var(--titulos);font-weight:900">Scanner 360 · Panel</div><div class="quien" id="quien"></div></div>
+    <span class="crece"></span>
+    <a class="btn btn-borde btn-chico" href="index.html">App de encuestas</a>
+    <button class="btn btn-borde btn-chico" id="btn-recargar">Actualizar</button>
+    <button class="btn btn-borde btn-chico" id="btn-salir">Salir</button>
+  </header>
+  <nav id="nav"></nav>
+  <main id="vista"></main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+var API = (window.CONFIG && CONFIG.API_URL) || '';
+var S = { yo: null, casos: [], usuarios: [], vista: 'casos', caso: null, pestana: 'ficha', filtro: { consultor: '', etapa: '' } };
+var CRED = null;
+
+function $(s) { return document.querySelector(s); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+var tT; function aviso(m) { var t = $('#toast'); t.textContent = m; t.classList.add('ver'); clearTimeout(tT); tT = setTimeout(function () { t.classList.remove('ver'); }, 3500); }
+function lineas(v) { return String(v || '').split(/[;\n]/).map(function (x) { return x.trim(); }).filter(Boolean); }
+function fecha(iso) { if (!iso) return ''; var d = new Date(iso); return isNaN(d) ? String(iso) : d.toLocaleDateString('es-PE', { day: '2-digit', month: 'short', year: 'numeric' }); }
+
+async function api(accion, datos) {
+  if (!API || API.indexOf('http') !== 0) throw new Error('Falta configurar la dirección del servidor (config.js).');
+  var cuerpo = Object.assign({ tipo: 'panel', accion: accion, codigo: CRED.codigo, pin: CRED.pin }, datos || {});
+  var r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(cuerpo) });
+  var j = await r.json();
+  if (!j.ok) throw new Error(j.error || 'No se pudo completar.');
+  return j;
+}
+async function hacer(boton, fn) {
+  if (boton) boton.disabled = true;
+  document.body.classList.add('cargando');
+  try { return await fn(); } catch (e) { aviso(e.message || 'Sin conexión.'); return null; }
+  finally { if (boton) boton.disabled = false; document.body.classList.remove('cargando'); }
+}
+
+/* ---------- ingreso ---------- */
+function credGuardadas() {
+  try {
+    var c = JSON.parse(sessionStorage.getItem('panel') || 'null');
+    if (c) return c;
+    var s = JSON.parse(localStorage.getItem('sesion') || 'null'), k = JSON.parse(localStorage.getItem('k') || '""');
+    if (s && s.activa && k && (s.rol === 'admin' || s.rol === 'consultor')) return { codigo: s.codigo, pin: k };
+  } catch (e) {}
+  return null;
+}
+$('#form-ingreso').addEventListener('submit', async function (ev) {
+  ev.preventDefault();
+  CRED = { codigo: $('#codigo').value.trim().toUpperCase(), pin: $('#pin').value.trim() };
+  $('#error-ingreso').textContent = '';
+  try { await iniciar(); } catch (e) { $('#error-ingreso').textContent = e.message; }
+});
+$('#btn-salir').addEventListener('click', function () { sessionStorage.removeItem('panel'); CRED = null; location.reload(); });
+$('#btn-recargar').addEventListener('click', function () { hacer(this, async function () { await cargar(); if (S.caso) await abrirCaso(S.caso.caso.caso_id, S.pestana); else pintar(); aviso('Actualizado.'); }); });
+
+async function iniciar() {
+  await cargar();
+  sessionStorage.setItem('panel', JSON.stringify(CRED));
+  $('#ingreso').classList.add('oculto'); $('#app').classList.remove('oculto');
+  S.vista = 'casos'; pintar();
+}
+async function cargar() {
+  var j = await api('sesion');
+  S.yo = j.usuario; S.casos = j.casos; S.usuarios = j.usuarios;
+  $('#quien').textContent = S.yo.nombre + ' · ' + (S.yo.rol === 'admin' ? 'Administrador' : 'Consultor');
+}
+
+/* ---------- navegación ---------- */
+function pintarNav() {
+  var pend = S.casos.reduce(function (a, c) { return a + (c.por_aprobar || 0); }, 0);
+  var items = [['casos', S.yo.rol === 'admin' ? 'Tablero' : 'Mis casos']];
+  if (S.yo.rol === 'admin') items.push(['empresas', 'Empresas'], ['equipo', 'Equipo']);
+  items.push(['aprobaciones', 'Aprobaciones' + (pend ? '<span class="num">' + pend + '</span>' : '')]);
+  $('#nav').innerHTML = items.map(function (i) {
+    return '<button data-v="' + i[0] + '" class="' + (S.vista === i[0] && !S.caso ? 'activa' : '') + '">' + i[1] + '</button>';
+  }).join('');
+  $('#nav').querySelectorAll('button').forEach(function (b) { b.onclick = function () { S.caso = null; S.vista = b.dataset.v; pintar(); }; });
+}
+function pintar() {
+  pintarNav();
+  window.scrollTo(0, 0);
+  if (S.caso) return pintarCaso();
+  ({ casos: pintarCasos, empresas: pintarEmpresas, equipo: pintarEquipo, aprobaciones: pintarAprobaciones })[S.vista]();
+}
+function nombreUsuario(cod) { var u = S.usuarios.filter(function (x) { return x.codigo === cod; })[0]; return u ? u.nombre || cod : cod || 'Sin asignar'; }
+function clase(estado) { return String(estado).replace(' ', '-'); }
+
+/* ---------- tablero ---------- */
+function tarjetaCaso(c) {
+  var d = c.dias, cl = d >= 60 ? 'rojo' : d >= 45 ? 'ambar' : '';
+  return '<button class="tarjeta" data-caso="' + esc(c.caso_id) + '">' +
+    '<div class="fila"><span class="titulo crece">' + esc(c.razon_social) + '</span>' + (d != null ? '<span class="dias ' + cl + '">día ' + d + '</span>' : '') + '</div>' +
+    (S.yo.rol === 'admin' ? '<p class="sec">Consultor: ' + esc(nombreUsuario(c.consultor)) + '</p>' : '') +
+    '<div class="etapa">' + esc(c.etapa) + (c.por_aprobar ? ' · ' + c.por_aprobar + ' por aprobar' : '') + '</div>' +
+    '<div class="chips">' + c.instrumentos.map(function (i) { return '<span class="chip ' + clase(i.estado) + '" title="' + esc(i.estado) + '">' + esc(i.nombre) + (i.aplica && i.meta > 1 ? ' ' + i.hechas + '/' + i.meta : '') + '</span>'; }).join('') + '</div>' +
+    '</button>';
+}
+function pintarCasos() {
+  var cs = S.casos.filter(function (c) { return c.estado !== 'cerrado'; });
+  var filtros = '';
+  if (S.yo.rol === 'admin') {
+    var cons = S.usuarios.filter(function (u) { return u.rol !== 'encuestador'; });
+    var etapas = cs.map(function (c) { return c.etapa.split(':')[0]; }).filter(function (x, i, a) { return a.indexOf(x) === i; });
+    filtros = '<div class="fila"><div class="campo"><label>Consultor</label><select id="f-cons"><option value="">Todos</option>' +
+      cons.map(function (u) { return '<option value="' + esc(u.codigo) + '"' + (S.filtro.consultor === u.codigo ? ' selected' : '') + '>' + esc(u.nombre || u.codigo) + '</option>'; }).join('') + '</select></div>' +
+      '<div class="campo"><label>Etapa</label><select id="f-etapa"><option value="">Todas</option>' +
+      etapas.map(function (e) { return '<option' + (S.filtro.etapa === e ? ' selected' : '') + '>' + esc(e) + '</option>'; }).join('') + '</select></div></div>';
+    cs = cs.filter(function (c) { return (!S.filtro.consultor || c.consultor === S.filtro.consultor) && (!S.filtro.etapa || c.etapa.split(':')[0] === S.filtro.etapa); });
+  }
+  $('#vista').innerHTML = '<div><p class="eyebrow">Scanner Comercial 360®</p><h1>' + (S.yo.rol === 'admin' ? 'Tablero' : 'Mis casos') + '</h1></div>' + filtros +
+    (cs.length ? '<div class="rejilla">' + cs.map(tarjetaCaso).join('') + '</div>' :
+      '<p class="vacio">' + (S.yo.rol === 'admin' ? 'No hay casos. Crea una empresa en la pestaña Empresas.' : 'Aún no tienes empresas asignadas.') + '</p>') +
+    '<p class="sec">El día se cuenta desde el alta. Ámbar desde el día 45 y rojo desde el 60, el máximo del método.</p>';
+  if ($('#f-cons')) { $('#f-cons').onchange = function () { S.filtro.consultor = this.value; pintar(); }; $('#f-etapa').onchange = function () { S.filtro.etapa = this.value; pintar(); }; }
+  document.querySelectorAll('[data-caso]').forEach(function (b) { b.onclick = function () { hacer(null, function () { return abrirCaso(b.dataset.caso, 'ficha'); }); }; });
+}
+
+/* ---------- empresas (admin) ---------- */
+function opcionesConsultor(sel) {
+  return '<option value="">Sin asignar</option>' + S.usuarios.filter(function (u) { return u.rol !== 'encuestador' && u.activo; }).map(function (u) {
+    return '<option value="' + esc(u.codigo) + '"' + (sel === u.codigo ? ' selected' : '') + '>' + esc(u.nombre || u.codigo) + ' (' + esc(u.codigo) + ')</option>';
+  }).join('');
+}
+function pintarEmpresas() {
+  $('#vista').innerHTML = '<h1>Empresas</h1>' +
+    '<form class="caja" id="form-empresa"><h2>Nueva empresa</h2><div class="form">' +
+    '<div class="campo"><label>Razón social *</label><input name="razon_social" required></div>' +
+    '<div class="campo"><label>RUC</label><input name="ruc" inputmode="numeric" maxlength="11"></div>' +
+    '<div class="campo"><label>Dirección</label><input name="direccion"></div>' +
+    '<div class="campo"><label>Contacto designado</label><input name="contacto" placeholder="Nombre, cargo, celular"></div>' +
+    '<div class="campo"><label>Consultor</label><select name="consultor">' + opcionesConsultor('') + '</select></div>' +
+    '</div><div><button class="btn btn-azul" type="submit">Crear empresa</button></div><p class="sec">El resto de la ficha lo completa el consultor.</p></form>' +
+    '<div class="caja"><h2>Todas las empresas</h2><table><thead><tr><th>Empresa</th><th>RUC</th><th>Consultor</th><th>Etapa</th><th>Estado</th></tr></thead><tbody>' +
+    (S.casos.map(function (c) {
+      return '<tr><td><a href="#" data-caso="' + esc(c.caso_id) + '">' + esc(c.razon_social) + '</a><div class="sec">' + esc(c.caso_id) + '</div></td><td>' + esc(c.ruc) + '</td>' +
+        '<td><select data-asignar="' + esc(c.caso_id) + '">' + opcionesConsultor(c.consultor) + '</select></td><td>' + esc(c.etapa) + '</td>' +
+        '<td><select data-estado="' + esc(c.caso_id) + '"><option' + (c.estado !== 'cerrado' ? ' selected' : '') + ' value="activo">Activo</option><option value="cerrado"' + (c.estado === 'cerrado' ? ' selected' : '') + '>Cerrado</option></select></td></tr>';
+    }).join('') || '<tr><td colspan="5" class="vacio">Sin empresas todavía.</td></tr>') + '</tbody></table></div>';
+  $('#form-empresa').onsubmit = function (ev) {
+    ev.preventDefault(); var f = new FormData(this), btn = this.querySelector('button');
+    hacer(btn, async function () { var j = await api('crearCaso', { caso: Object.fromEntries(f) }); await cargar(); aviso('Empresa creada: ' + j.caso_id); pintar(); });
+  };
+  document.querySelectorAll('[data-asignar]').forEach(function (s) { s.onchange = function () { var v = s.value; if (!v) return; hacer(s, async function () { await api('asignarCaso', { caso_id: s.dataset.asignar, consultor: v }); await cargar(); aviso('Caso asignado.'); }); }; });
+  document.querySelectorAll('[data-estado]').forEach(function (s) { s.onchange = function () { hacer(s, async function () { await api('editarCaso', { caso_id: s.dataset.estado, caso: { estado: s.value } }); await cargar(); aviso('Estado guardado.'); }); }; });
+  document.querySelectorAll('a[data-caso]').forEach(function (a) { a.onclick = function (e) { e.preventDefault(); hacer(null, function () { return abrirCaso(a.dataset.caso, 'ficha'); }); }; });
+}
+
+/* ---------- equipo (admin) ---------- */
+function pintarEquipo() {
+  var rol = function (r) { return { admin: 'Administrador', consultor: 'Consultor', encuestador: 'Encuestador' }[r]; };
+  $('#vista').innerHTML = '<h1>Equipo</h1>' +
+    '<form class="caja" id="form-usuario"><h2>Agregar o editar usuario</h2><p class="sec">Si el código ya existe, se actualiza. El PIN vacío no cambia el PIN actual.</p><div class="form">' +
+    '<div class="campo"><label>Código *</label><input name="codigo" required placeholder="CON-002" autocapitalize="characters"></div>' +
+    '<div class="campo"><label>Nombre</label><input name="nombre"></div>' +
+    '<div class="campo"><label>Rol</label><select name="rol"><option value="encuestador">Encuestador</option><option value="consultor">Consultor</option><option value="admin">Administrador</option></select></div>' +
+    '<div class="campo"><label>PIN</label><input name="pin" inputmode="numeric" maxlength="8"><small>De 4 a 8 números</small></div>' +
+    '<div class="campo"><label>Grupo o zona</label><input name="grupo"></div>' +
+    '<div class="campo"><label>Activo</label><select name="activo"><option value="SI">Sí</option><option value="NO">No</option></select></div>' +
+    '</div><div><button class="btn btn-azul" type="submit">Guardar usuario</button></div></form>' +
+    '<div class="caja"><table><thead><tr><th>Código</th><th>Nombre</th><th>Rol</th><th>Grupo</th><th>Activo</th><th></th></tr></thead><tbody>' +
+    S.usuarios.map(function (u, i) {
+      return '<tr><td>' + esc(u.codigo) + '</td><td>' + esc(u.nombre) + '</td><td>' + rol(u.rol) + '</td><td>' + esc(u.grupo) + '</td><td>' + (u.activo ? 'Sí' : 'No') + '</td>' +
+        '<td><button class="btn btn-borde btn-chico" data-u="' + i + '">Editar</button></td></tr>';
+    }).join('') + '</tbody></table></div>';
+  var f = $('#form-usuario');
+  f.onsubmit = function (ev) {
+    ev.preventDefault(); var d = Object.fromEntries(new FormData(f)), btn = f.querySelector('button');
+    hacer(btn, async function () { await api('guardarUsuario', { usuario: d }); await cargar(); aviso('Usuario guardado.'); pintar(); });
+  };
+  document.querySelectorAll('[data-u]').forEach(function (b) {
+    b.onclick = function () {
+      var u = S.usuarios[+b.dataset.u];
+      f.codigo.value = u.codigo; f.nombre.value = u.nombre; f.rol.value = u.rol; f.grupo.value = u.grupo; f.activo.value = u.activo ? 'SI' : 'NO'; f.pin.value = '';
+      f.scrollIntoView({ behavior: 'smooth' });
+    };
+  });
+}
+
+/* ---------- aprobaciones (global) ---------- */
+function pintarAprobaciones() {
+  var cs = S.casos.filter(function (c) { return c.por_aprobar > 0 || /^(Pedir propuestas|Redacción)/.test(c.etapa); });
+  $('#vista').innerHTML = '<h1>Aprobaciones</h1><p class="sec">Casos que esperan propuestas de Claude, tu aprobación o la redacción del informe.</p>' +
+    (cs.length ? '<div class="rejilla">' + cs.map(tarjetaCaso).join('') + '</div>' : '<p class="vacio">No hay nada pendiente.</p>');
+  document.querySelectorAll('[data-caso]').forEach(function (b) { b.onclick = function () { hacer(null, function () { return abrirCaso(b.dataset.caso, 'aprobaciones'); }); }; });
+}
+
+/* ---------- caso ---------- */
+async function abrirCaso(id, pestana) {
+  var j = await api('verCaso', { caso_id: id });
+  S.caso = j; S.pestana = pestana || S.pestana || 'ficha';
+  S.casos = S.casos.map(function (c) { return c.caso_id === id ? j.caso : c; });
+  pintar();
+}
+function pintarCaso() {
+  var c = S.caso.caso, P = [['ficha', 'Ficha'], ['instrumentos', 'Instrumentos'], ['parcial', 'Informe parcial'], ['aprobaciones', 'Aprobaciones'], ['final', 'Informe final']];
+  $('#vista').innerHTML = '<div><a href="#" id="volver">← Volver</a></div>' +
+    '<div class="fila"><div class="crece"><p class="eyebrow">' + esc(c.caso_id) + (S.yo.rol === 'admin' ? ' · ' + esc(nombreUsuario(c.consultor)) : '') + '</p><h1>' + esc(c.razon_social) + '</h1>' +
+    '<div class="etapa" style="margin-top:6px">Etapa: ' + esc(c.etapa) + '</div></div></div>' +
+    '<div class="pestanas">' + P.map(function (p) { return '<button data-p="' + p[0] + '" class="' + (S.pestana === p[0] ? 'activa' : '') + '">' + p[1] + '</button>'; }).join('') + '</div>' +
+    '<div id="contenido"></div>';
+  $('#volver').onclick = function (e) { e.preventDefault(); S.caso = null; pintar(); };
+  document.querySelectorAll('[data-p]').forEach(function (b) { b.onclick = function () { S.pestana = b.dataset.p; pintarCaso(); }; });
+  ({ ficha: pFicha, instrumentos: pInstrumentos, parcial: pParcial, aprobaciones: pAprobaciones, final: pFinal })[S.pestana]();
+}
+
+function sel(nombre, valor, opciones) {
+  return '<select name="' + nombre + '"><option value="">Elegir…</option>' + opciones.map(function (o) {
+    return '<option value="' + o[0] + '"' + (String(valor) === o[0] ? ' selected' : '') + '>' + o[1] + '</option>';
+  }).join('') + '</select>';
+}
+function pFicha() {
+  var f = S.caso.ficha || {}, sn = [['SI', 'Sí'], ['NO', 'No']];
+  var area = function (n, l, ayuda) { return '<div class="campo"><label>' + l + '</label><textarea name="' + n + '">' + esc(lineas(f[n]).join('\n')) + '</textarea><small>' + ayuda + '</small></div>'; };
+  $('#contenido').innerHTML = '<form class="caja" id="form-ficha"><p class="sec">La ficha decide qué instrumentos aplican y personaliza las encuestas. Las listas van una por línea.</p>' +
+    '<h3>Rasgos de la empresa</h3><div class="form">' +
+    '<div class="campo"><label>Año del estudio</label><input name="anio_estudio" inputmode="numeric" maxlength="4" value="' + esc(f.anio_estudio || new Date().getFullYear()) + '"></div>' +
+    '<div class="campo"><label>Año de inicio de operaciones *</label><input name="anio_inicio" inputmode="numeric" maxlength="4" value="' + esc(f.anio_inicio) + '"><small>Si tiene menos de 5 años, las series se acortan</small></div>' +
+    '<div class="campo"><label>Tamaño *</label>' + sel('tamano', f.tamano, [['micro', 'Micro'], ['pequena', 'Pequeña'], ['mediana', 'Mediana'], ['grande', 'Grande']]) + '<small>Micro: sin entrevista a mandos medios</small></div>' +
+    '<div class="campo"><label>A quién vende *</label>' + sel('b2b_b2c', f.b2b_b2c, [['B2B', 'Empresas (B2B)'], ['B2C', 'Consumidor final (B2C)'], ['AMBOS', 'Ambos']]) + '</div>' +
+    '<div class="campo" id="c-sector"><label>Su cliente empresa es *</label>' + sel('sector_b2b', f.sector_b2b, [['industrial', 'Industrial'], ['comercio', 'Comercio']]) + '<small>Elige el formato de encuesta a clientes</small></div>' +
+    '<div class="campo"><label>¿Tiene vendedores con sueldo? *</label>' + sel('vendedores', f.vendedores, sn) + '<small>No: se quita la entrevista a fuerza de ventas</small></div>' +
+    '<div class="campo"><label>¿Vende por distribuidores o intermediarios? *</label>' + sel('distribuidores', f.distribuidores, sn) + '</div>' +
+    '<div class="campo"><label>¿Atiende varias zonas? *</label>' + sel('zonas', f.zonas, sn) + '<small>No: se quita el análisis del territorio</small></div>' +
+    '</div><h3>Datos para las encuestas</h3><div class="form">' +
+    '<div class="campo ancho"><label>Rubro *</label><input name="rubro" value="' + esc(f.rubro) + '" placeholder="Ej.: mangueras y conexiones hidráulicas"></div>' +
+    area('lineas', 'Líneas de producto *', 'Hasta 8, en el orden que las menciona la Gerencia') +
+    area('tipos_cliente', 'Tipos de cliente', 'Vacío = los del formato oficial') +
+    area('competidores', 'Competidores', 'Para benchmark y preguntas de competencia') +
+    area('atributos', 'Atributos a calificar', 'Vacío = los del formato oficial') +
+    area('material_promocional', 'Material promocional', 'Para las preguntas de recordación') +
+    area('hipotesis', 'Hipótesis de la Gerencia', 'Se validan con clientes y benchmark') +
+    '</div><div class="fila"><button class="btn btn-azul" type="submit">Guardar ficha</button>' +
+    (f.actualizada ? '<span class="sec">Guardada el ' + fecha(f.actualizada) + '</span>' : '') + '</div></form>';
+  var form = $('#form-ficha');
+  var verSector = function () { $('#c-sector').classList.toggle('oculto', form.b2b_b2c.value === 'B2C'); };
+  form.b2b_b2c.onchange = verSector; verSector();
+  form.onsubmit = function (ev) {
+    ev.preventDefault(); var d = Object.fromEntries(new FormData(form)), btn = form.querySelector('button');
+    ['lineas', 'tipos_cliente', 'competidores', 'atributos', 'material_promocional', 'hipotesis'].forEach(function (k) { d[k] = lineas(d[k]).join('; '); });
+    hacer(btn, async function () { await api('guardarFichaEmpresa', { caso_id: S.caso.caso.caso_id, ficha: d }); await abrirCaso(S.caso.caso.caso_id, 'instrumentos'); aviso('Ficha guardada. Revisa los instrumentos.'); });
+  };
+}
+
+function pInstrumentos() {
+  var c = S.caso.caso, enc = S.usuarios.filter(function (u) { return u.rol === 'encuestador' && u.activo; });
+  if (!S.caso.ficha) { $('#contenido').innerHTML = '<p class="vacio">Primero guarda la ficha de la empresa.</p>'; return; }
+  $('#contenido').innerHTML = '<div class="caja">' +
+    (/^Generar encuestas/.test(c.etapa) ? '<div class="nota">Las encuestas de este caso aún no se generan. Al generarlas, aparecen en la app de campo para ti y para los encuestadores que asignes.</div><div><button class="btn btn-azul" id="btn-generar">Generar encuestas del caso</button></div>' : '') +
+    '<table><thead><tr><th>Instrumento</th><th>Estado</th><th>Avance</th><th>Encuestadores</th><th></th></tr></thead><tbody>' +
+    c.instrumentos.map(function (i) {
+      var asig = i.encuestadores.split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+      var acciones = !i.aplica ? '<button class="btn btn-borde btn-chico" data-aplica="' + i.instrumento + '">Activar</button>' :
+        (i.estado === 'cerrado' ? '<button class="btn btn-borde btn-chico" data-estado-i="' + i.instrumento + '" data-v="en curso">Reabrir</button>' :
+          '<button class="btn btn-azul btn-chico" data-estado-i="' + i.instrumento + '" data-v="cerrado">Cerrar</button> <button class="btn btn-peligro btn-chico" data-noaplica="' + i.instrumento + '">No aplica</button>');
+      return '<tr><td><strong>' + esc(i.nombre) + '</strong>' + (i.motivo ? '<div class="sec">' + esc(i.motivo) + '</div>' : '') + '</td>' +
+        '<td><span class="chip ' + clase(i.estado) + '">' + esc(i.estado) + '</span></td>' +
+        '<td>' + (i.aplica ? i.hechas + (i.meta > 1 ? ' de <input type="number" min="1" value="' + i.meta + '" data-meta="' + i.instrumento + '" style="width:64px">' : '') : '') + '</td>' +
+        '<td>' + (i.aplica ? '<div class="chips">' + (enc.length ? enc.map(function (u) {
+          return '<label class="chip"><input type="checkbox" data-enc="' + i.instrumento + '" value="' + esc(u.codigo) + '"' + (asig.indexOf(u.codigo) >= 0 ? ' checked' : '') + '> ' + esc(u.nombre || u.codigo) + '</label>';
+        }).join('') : '<span class="sec">Sin encuestadores activos</span>') + '</div>' : '') + '</td><td style="white-space:nowrap">' + acciones + '</td></tr>';
+    }).join('') + '</tbody></table>' +
+    '<p class="sec">Tú ves siempre las encuestas de tus casos en la app de campo. Los encuestadores marcados las ven al pulsar Actualizar. Cierra cada instrumento cuando esté completo.</p></div>';
+  var id = c.caso_id, recargar = function (m) { return abrirCaso(id, 'instrumentos').then(function () { aviso(m); }); };
+  if ($('#btn-generar')) $('#btn-generar').onclick = function () {
+    var b = this; hacer(b, async function () { var j = await api('generarInstrumentos', { caso_id: id }); await cargar(); await recargar('Encuestas generadas: ' + (j.creados.length || 0) + '.' + (j.avisos.length ? ' Ojo: ' + j.avisos.join('; ') : '')); });
+  };
+  document.querySelectorAll('[data-estado-i]').forEach(function (b) { b.onclick = function () { hacer(b, async function () { await api('cambiarInstrumento', { caso_id: id, instrumento: b.dataset.estadoI, estado: b.dataset.v }); await recargar('Guardado.'); }); }; });
+  document.querySelectorAll('[data-aplica]').forEach(function (b) { b.onclick = function () { hacer(b, async function () { await api('cambiarInstrumento', { caso_id: id, instrumento: b.dataset.aplica, aplica: 'SI' }); await recargar('Instrumento activado. Genera sus encuestas.'); }); }; });
+  document.querySelectorAll('[data-noaplica]').forEach(function (b) {
+    b.onclick = function () {
+      var m = prompt('¿Por qué no aplica? (queda como hallazgo o nota del caso)'); if (m === null) return;
+      hacer(b, async function () { await api('cambiarInstrumento', { caso_id: id, instrumento: b.dataset.noaplica, aplica: 'NO', motivo: m }); await recargar('Marcado como no aplica.'); });
+    };
+  });
+  document.querySelectorAll('[data-meta]').forEach(function (inp) { inp.onchange = function () { hacer(inp, async function () { await api('cambiarInstrumento', { caso_id: id, instrumento: inp.dataset.meta, meta: +inp.value }); aviso('Meta guardada.'); }); }; });
+  document.querySelectorAll('[data-enc]').forEach(function (chk) {
+    chk.onchange = function () {
+      var inst = chk.dataset.enc, l = Array.from(document.querySelectorAll('[data-enc="' + inst + '"]:checked')).map(function (x) { return x.value; });
+      hacer(null, async function () { await api('asignarEncuestadores', { caso_id: id, instrumento: inst, encuestadores: l }); aviso('Encuestadores guardados.'); });
+    };
+  });
+}
+
+function pParcial() {
+  var cu = S.caso.cuadros || [];
+  $('#contenido').innerHTML = '<div class="caja">' + (cu.length ? cu.map(function (q) {
+    return '<div><h3>' + esc(q.numero) + ' · ' + esc(q.titulo) + '</h3><p class="sec">' + esc(q.seccion) + '</p><p class="sec">Fuente: ' + esc(q.fuente) + '<br>Elaboración: Mercadeando S.A.</p></div>';
+  }).join('') : '<p class="vacio">Aquí aparecerán los cuadros y gráficos del informe a medida que se cierre cada instrumento. El motor numérico llega en el siguiente paso de la construcción.</p>') + '</div>';
+}
+
+function instruccion(texto) {
+  return '<div class="fila"><span class="copiar">' + esc(texto) + '</span><button class="btn btn-borde btn-chico" data-copiar="' + esc(texto) + '">Copiar</button></div>';
+}
+function pAprobaciones() {
+  var c = S.caso.caso, ps = S.caso.propuestas || [];
+  var cab = '';
+  if (/^(Ficha|Generar|Instrumentos)/.test(c.etapa)) cab = '<div class="nota">Las propuestas se piden cuando todos los instrumentos que aplican están cerrados.</div>';
+  else if (!ps.length) cab = '<div class="nota">Todo está cerrado. Pide a Claude, en el proyecto Scanner Comercial, que lea el caso y proponga enfoques y recomendaciones:</div>' + instruccion('Propuestas del caso ' + c.caso_id);
+  else if (c.etapa === 'Redacción') cab = '<div class="nota">Todo está decidido. Pide a Claude la redacción del informe final:</div>' + instruccion('Redacta el informe del caso ' + c.caso_id);
+  var grupos = [['enfoque', 'Etiquetas de enfoque'], ['recomendacion', 'Recomendaciones']];
+  $('#contenido').innerHTML = '<div class="caja">' + cab + grupos.map(function (g) {
+    var del = ps.filter(function (p) { return String(p.tipo) === g[0]; });
+    if (!del.length) return '';
+    return '<h3>' + g[1] + '</h3>' + del.map(function (p) {
+      var dec = String(p.estado);
+      return '<div class="propuesta ' + esc(dec) + '" data-pid="' + esc(p.propuesta_id) + '">' +
+        '<div class="fila"><span class="chip">' + esc(dec) + '</span>' + (p.pregunta ? '<span class="sec">Pregunta ' + esc(p.pregunta) + '</span>' : '') + '</div>' +
+        '<div>' + esc(p.texto) + '</div>' +
+        (dec === 'editada' ? '<div><strong>Texto aprobado:</strong> ' + esc(p.texto_aprobado) + '</div>' : '') +
+        '<div class="fila">' + (dec === 'por aprobar' ?
+          '<button class="btn btn-azul btn-chico" data-d="aprobada">Aprobar</button><button class="btn btn-borde btn-chico" data-d="editar">Editar</button><button class="btn btn-peligro btn-chico" data-d="rechazada">Rechazar</button>' :
+          '<span class="sec">' + esc(p.decidido_por) + ' · ' + fecha(p.fecha) + '</span><button class="btn btn-borde btn-chico" data-d="por aprobar">Deshacer</button>') + '</div></div>';
+    }).join('');
+  }).join('') + '</div>';
+  document.querySelectorAll('[data-copiar]').forEach(function (b) { b.onclick = function () { navigator.clipboard && navigator.clipboard.writeText(b.dataset.copiar); aviso('Copiado.'); }; });
+  document.querySelectorAll('.propuesta [data-d]').forEach(function (b) {
+    b.onclick = function () {
+      var caja = b.closest('.propuesta'), pid = caja.dataset.pid, d = b.dataset.d, texto = '';
+      if (d === 'editar') {
+        var p = ps.filter(function (x) { return String(x.propuesta_id) === pid; })[0];
+        texto = prompt('Edita el texto que irá al informe:', p.texto); if (texto === null) return; d = 'editada';
+      }
+      hacer(b, async function () { await api('decidirPropuesta', { caso_id: c.caso_id, propuesta_id: pid, decision: d, texto: texto }); await cargar(); await abrirCaso(c.caso_id, 'aprobaciones'); });
+    };
+  });
+}
+
+function pFinal() {
+  var inf = (S.caso.informes || []).slice().sort(function (a, b) { return Number(b.version) - Number(a.version); });
+  $('#contenido').innerHTML = '<div class="caja">' + (inf.length ? '<table><thead><tr><th>Versión</th><th>Fecha</th><th>Informe</th><th>Notas</th></tr></thead><tbody>' + inf.map(function (x, k) {
+    return '<tr><td>' + esc(x.version) + (k === 0 ? ' <span class="chip cerrado">vigente</span>' : '') + '</td><td>' + fecha(x.fecha) + '</td><td>' +
+      (/^https:\/\//.test(String(x.enlace_word)) ? '<a href="' + esc(x.enlace_word) + '" target="_blank" rel="noopener">Abrir informe</a>' : esc(x.enlace_word)) + '</td><td>' + esc(x.notas) + '</td></tr>';
+  }).join('') + '</tbody></table>' : '<p class="vacio">Todavía no hay informe final. Claude lo deja aquí cuando termina la redacción.</p>') + '</div>';
+}
+
+/* ---------- arranque ---------- */
+(async function () {
+  CRED = credGuardadas();
+  if (CRED) { try { await iniciar(); return; } catch (e) { sessionStorage.removeItem('panel'); $('#error-ingreso').textContent = e.message; } }
+  $('#ingreso').classList.remove('oculto');
+})();
+</script>
+</body>
+</html>
