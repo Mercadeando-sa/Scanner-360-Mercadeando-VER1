@@ -85,6 +85,8 @@ td{padding:10px 8px;border-bottom:1px solid var(--gris);vertical-align:top}
 .pestanas button.activa{color:var(--azul);border-bottom-color:var(--celeste)}
 .propuesta{border:1px solid var(--divisor);border-radius:4px;padding:14px;display:flex;flex-direction:column;gap:10px}
 .propuesta.aprobada,.propuesta.editada{border-color:var(--ok)} .propuesta.rechazada{opacity:.6}
+.propuesta.guardando{opacity:.55;pointer-events:none}
+.propuesta .texto{white-space:pre-line}
 .nota{background:#FFF7E0;border-left:4px solid var(--ambar);padding:12px 14px;font-size:14px}
 .copiar{font-family:monospace;background:var(--gris);padding:8px 10px;border-radius:4px}
 .vacio{color:var(--secundario);font-style:italic}
@@ -634,6 +636,8 @@ function pAprobaciones() {
   else if (!ps.length) cab = '<div class="nota">Todo está cerrado. Pide a Claude, en el proyecto Scanner Comercial, que lea el caso y proponga enfoques, acotaciones y recomendaciones:</div>' + instruccion('Propuestas del caso ' + c.caso_id);
   else if (c.etapa === 'Redacción') cab = '<div class="nota">Todo está decidido. Pide a Claude la redacción del informe final:</div>' + instruccion('Redacta el informe del caso ' + c.caso_id);
   var grupos = [['enfoque', 'Etiquetas de enfoque'], ['acotacion', 'Acotaciones (contraste entre fuentes)'], ['recomendacion', 'Recomendaciones']];
+  var nPend = ps.filter(function (p) { return String(p.estado) === 'por aprobar'; }).length;
+  if (nPend > 1) cab += '<div class="fila" style="margin-bottom:8px"><button class="btn btn-azul btn-chico" id="btn-todas">Aprobar todas las pendientes (' + nPend + ')</button><span class="sec">Luego puedes deshacer o editar cualquiera.</span></div>';
   $('#contenido').innerHTML = '<div class="caja">' + cab + grupos.map(function (g) {
     var del = ps.filter(function (p) { return String(p.tipo) === g[0]; });
     if (!del.length) return '';
@@ -641,7 +645,7 @@ function pAprobaciones() {
       var dec = String(p.estado);
       return '<div class="propuesta ' + esc(dec) + '" data-pid="' + esc(p.propuesta_id) + '">' +
         '<div class="fila"><span class="chip">' + esc(dec) + '</span>' + (p.pregunta ? '<span class="sec">' + (String(p.tipo) === 'acotacion' ? 'Cuadro ' : 'Pregunta ') + esc(p.pregunta) + '</span>' : '') + '</div>' +
-        '<div>' + esc(p.texto) + '</div>' +
+        '<div class="texto">' + esc(p.texto) + '</div>' +
         (dec === 'editada' ? '<div><strong>Texto aprobado:</strong> ' + esc(p.texto_aprobado) + '</div>' : '') +
         '<div class="fila">' + (dec === 'por aprobar' ?
           '<button class="btn btn-azul btn-chico" data-d="aprobada">Aprobar</button><button class="btn btn-borde btn-chico" data-d="editar">Editar</button><button class="btn btn-peligro btn-chico" data-d="rechazada">Rechazar</button>' :
@@ -656,9 +660,30 @@ function pAprobaciones() {
         var p = ps.filter(function (x) { return String(x.propuesta_id) === pid; })[0];
         texto = prompt('Edita el texto que irá al informe:', p.texto); if (texto === null) return; d = 'editada';
       }
-      hacer(b, async function () { await api('decidirPropuesta', { caso_id: c.caso_id, propuesta_id: pid, decision: d, texto: texto }); await cargar(); await abrirCaso(c.caso_id, 'aprobaciones'); });
+      // Se guarda en segundo plano: solo esa tarjeta queda en espera, el resto de la pantalla sigue usable
+      caja.classList.add('guardando');
+      api('decidirPropuesta', { caso_id: c.caso_id, propuesta_id: pid, decision: d, texto: texto }).then(function (j) {
+        var p = ps.filter(function (x) { return String(x.propuesta_id) === pid; })[0];
+        p.estado = d; p.texto_aprobado = j.texto_aprobado || ''; p.decidido_por = d === 'por aprobar' ? '' : S.yo.codigo; p.fecha = j.fecha;
+        trasDecidir(c, j.etapa);
+      }).catch(function (e) { caja.classList.remove('guardando'); aviso(e.message || 'Sin conexión.'); });
     };
   });
+  var bt = $('#btn-todas');
+  if (bt) bt.onclick = function () {
+    hacer(bt, async function () {
+      var j = await api('decidirPropuestas', { caso_id: c.caso_id });
+      ps.forEach(function (p) { if (String(p.estado) === 'por aprobar') { p.estado = 'aprobada'; p.texto_aprobado = p.texto; p.decidido_por = S.yo.codigo; p.fecha = j.fecha; } });
+      trasDecidir(c, j.etapa); aviso('Listo: ' + j.aprobadas + ' propuestas aprobadas.');
+    });
+  };
+}
+// Actualiza contadores y etapa sin volver a descargar el caso
+function trasDecidir(c, etapa) {
+  var n = (S.caso.propuestas || []).filter(function (p) { return String(p.estado) === 'por aprobar'; }).length;
+  c.por_aprobar = n; if (etapa) c.etapa = etapa;
+  S.casos = S.casos.map(function (x) { return x.caso_id === c.caso_id ? Object.assign(x, { por_aprobar: n, etapa: c.etapa }) : x; });
+  var y = window.scrollY; pintarNav(); pintarCaso(); window.scrollTo(0, y);
 }
 
 function pFinal() {
