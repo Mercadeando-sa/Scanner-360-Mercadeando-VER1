@@ -103,6 +103,14 @@ td{padding:10px 8px;border-bottom:1px solid var(--gris);vertical-align:top}
 td.sube{color:#0B57A8;font-weight:600} td.baja{color:var(--error);font-weight:600}
 .fila-total td{font-weight:700;border-top:1px solid var(--divisor)}
 .pie{font-size:12px;color:var(--secundario);margin:0}
+.acot{border:1.5px solid var(--azul);border-radius:4px;overflow:hidden;margin-top:6px}
+.acot-cab{background:var(--azul);color:var(--blanco);padding:8px 12px;font-weight:700;font-size:14px}
+.acot-cab span{font-weight:400;opacity:.85;font-size:12px}
+.acot-cuerpo{background:#EAF6FC;padding:10px 12px;display:flex;flex-direction:column;gap:8px;font-size:14px}
+.acot-cuerpo ul{margin:0;padding-left:18px} .acot-cuerpo li{margin:2px 0}
+.acot .tcuadro th{background:var(--celeste-texto)} .acot .tcuadro td{background:var(--blanco)}
+.acot-lectura{border-top:1px solid var(--divisor);padding-top:8px;white-space:pre-line}
+.acot-lectura.pend{color:var(--secundario);font-style:italic}
 .grafico{margin:6px 0 0;display:flex;flex-direction:column;gap:6px}
 .grafico figcaption{font-size:13px;color:var(--cuerpo);font-weight:600}
 .svg{width:100%;max-width:680px;height:auto;font-family:var(--texto)}
@@ -507,7 +515,34 @@ function pintarCuadro(q) {
     }).join('') + '</tbody></table></div>';
   var pie = '<p class="pie">Fuente: ' + esc(q.fuente) + '. Elaboración: Mercadeando S.A.' + (q.nota ? '<br>' + esc(q.nota) : '') + '</p>';
   var graf = q.grafico ? '<figure class="grafico"><figcaption><span class="eyebrow">' + esc(q.grafico.numero) + '</span> ' + esc(q.titulo) + '</figcaption>' + svgGrafico(q.grafico) + '</figure>' : '';
-  return '<div class="cuadro"><p class="eyebrow">' + esc(q.numero) + '</p><h3>' + esc(q.titulo) + '</h3>' + tabla + pie + graf + '</div>';
+  return '<div class="cuadro"><p class="eyebrow">' + esc(q.numero) + '</p><h3>' + esc(q.titulo) + '</h3>' + tabla + pie + graf + pintarAcotacion(q) + '</div>';
+}
+// Acotación: lo que dicen las demás fuentes (mandos, fuerza de ventas, clientes) frente a la Gerencia
+function lecturaAcotacion(codigo) {
+  var ps = (S.caso.propuestas || []).filter(function (p) { return String(p.tipo) === 'acotacion' && String(p.pregunta) === String(codigo); });
+  var ok = ps.filter(function (p) { return p.estado === 'aprobada' || p.estado === 'editada'; })[0];
+  if (ok) return { texto: ok.estado === 'editada' ? ok.texto_aprobado : ok.texto, estado: 'aprobada' };
+  return ps.some(function (p) { return p.estado === 'por aprobar'; }) ? { estado: 'por aprobar' } : { estado: 'pendiente' };
+}
+function pintarAcotacion(q) {
+  var a = q.acotacion;
+  if (!a) return '';
+  var t = '';
+  if (a.filas && a.filas.length) {
+    var fm = a.formato || [];
+    t = '<div class="tabla-scroll"><table class="tcuadro"><thead><tr>' + a.columnas.map(function (c, j) { return '<th class="' + (j && !a.abierta ? 'num' : '') + '">' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      a.filas.map(function (f, i) { return '<tr>' + f.map(function (v, j) {
+        if (j === 0) return '<td>' + esc(v) + '</td>';
+        return typeof v === 'number' ? '<td class="num">' + numero(v, fm[i] === '%') + '</td>' : (v === null || v === undefined ? '<td class="num">—</td>' : '<td>' + esc(v) + '</td>');
+      }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
+  }
+  var lista = function (xs) { return xs && xs.length ? '<ul>' + xs.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : ''; };
+  var l = lecturaAcotacion(a.codigo);
+  var lect = l.estado === 'aprobada' ? '<div class="acot-lectura"><strong>Lectura:</strong> ' + esc(l.texto) + '</div>' :
+    '<div class="acot-lectura pend">' + (l.estado === 'por aprobar' ? 'La lectura de Claude espera tu aprobación (pestaña Aprobaciones).' : 'La lectura la propone Claude cuando pidas las propuestas del caso.') + '</div>';
+  return '<div class="acot"><div class="acot-cab">Acotación · contraste entre fuentes <span>· ' + esc((a.fuentes || []).join(', ')) + '</span></div><div class="acot-cuerpo">' +
+    t + (a.diferencias && a.diferencias.length ? '<div><strong>Diferencias que saltan:</strong>' + lista(a.diferencias) + '</div>' : '') +
+    (a.clientes && a.clientes.length ? '<div><strong>Lo que dicen los clientes:</strong>' + lista(a.clientes) + '</div>' : '') + lect + '</div></div>';
 }
 
 var PALETA = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647'];
@@ -596,16 +631,16 @@ function pAprobaciones() {
   var c = S.caso.caso, ps = S.caso.propuestas || [];
   var cab = '';
   if (/^(Ficha|Generar|Instrumentos)/.test(c.etapa)) cab = '<div class="nota">Las propuestas se piden cuando todos los instrumentos que aplican están cerrados.</div>';
-  else if (!ps.length) cab = '<div class="nota">Todo está cerrado. Pide a Claude, en el proyecto Scanner Comercial, que lea el caso y proponga enfoques y recomendaciones:</div>' + instruccion('Propuestas del caso ' + c.caso_id);
+  else if (!ps.length) cab = '<div class="nota">Todo está cerrado. Pide a Claude, en el proyecto Scanner Comercial, que lea el caso y proponga enfoques, acotaciones y recomendaciones:</div>' + instruccion('Propuestas del caso ' + c.caso_id);
   else if (c.etapa === 'Redacción') cab = '<div class="nota">Todo está decidido. Pide a Claude la redacción del informe final:</div>' + instruccion('Redacta el informe del caso ' + c.caso_id);
-  var grupos = [['enfoque', 'Etiquetas de enfoque'], ['recomendacion', 'Recomendaciones']];
+  var grupos = [['enfoque', 'Etiquetas de enfoque'], ['acotacion', 'Acotaciones (contraste entre fuentes)'], ['recomendacion', 'Recomendaciones']];
   $('#contenido').innerHTML = '<div class="caja">' + cab + grupos.map(function (g) {
     var del = ps.filter(function (p) { return String(p.tipo) === g[0]; });
     if (!del.length) return '';
     return '<h3>' + g[1] + '</h3>' + del.map(function (p) {
       var dec = String(p.estado);
       return '<div class="propuesta ' + esc(dec) + '" data-pid="' + esc(p.propuesta_id) + '">' +
-        '<div class="fila"><span class="chip">' + esc(dec) + '</span>' + (p.pregunta ? '<span class="sec">Pregunta ' + esc(p.pregunta) + '</span>' : '') + '</div>' +
+        '<div class="fila"><span class="chip">' + esc(dec) + '</span>' + (p.pregunta ? '<span class="sec">' + (String(p.tipo) === 'acotacion' ? 'Cuadro ' : 'Pregunta ') + esc(p.pregunta) + '</span>' : '') + '</div>' +
         '<div>' + esc(p.texto) + '</div>' +
         (dec === 'editada' ? '<div><strong>Texto aprobado:</strong> ' + esc(p.texto_aprobado) + '</div>' : '') +
         '<div class="fila">' + (dec === 'por aprobar' ?
