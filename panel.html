@@ -90,6 +90,9 @@ td{padding:10px 8px;border-bottom:1px solid var(--gris);vertical-align:top}
 .sustento{border-top:1px dashed var(--divisor);padding-top:8px}
 .sustento summary{cursor:pointer;color:var(--azul);font-weight:600;font-size:14px}
 .sustento .cuadro{border-top:0}
+.propuesta.reanalizar{border-color:var(--celeste);background:#F4FAFD}
+.form-re{display:flex;flex-direction:column;gap:8px;background:var(--gris);padding:12px;border-radius:4px}
+.form-re select,.form-re textarea{width:100%}
 .nota{background:#FFF7E0;border-left:4px solid var(--ambar);padding:12px 14px;font-size:14px}
 .copiar{font-family:monospace;background:var(--gris);padding:8px 10px;border-radius:4px}
 .vacio{color:var(--secundario);font-style:italic}
@@ -410,7 +413,7 @@ function ponerCaso(id, j) {
   S.casos = S.casos.map(function (c) { return c.caso_id === id ? j.caso : c; });
 }
 function pintarCaso() {
-  var c = S.caso.caso, P = [['ficha', 'Ficha'], ['instrumentos', 'Instrumentos'], ['parcial', 'Informe parcial'], ['aprobaciones', 'Aprobaciones'], ['final', 'Informe final']];
+  var c = S.caso.caso, P = [['ficha', 'Ficha'], ['instrumentos', 'Instrumentos'], ['parcial', 'Informe parcial'], ['aprobaciones', 'Aprobaciones'], ['final', 'Informe final'], ['estudios', 'Estudios complementarios']];
   $('#vista').innerHTML = '<div><a href="#" id="volver">← Volver</a></div>' +
     '<div class="fila"><div class="crece"><p class="eyebrow">' + esc(c.caso_id) + (S.yo.rol === 'admin' ? ' · ' + esc(nombreUsuario(c.consultor)) : '') + '</p><h1>' + esc(c.razon_social) + '</h1>' +
     '<div class="etapa" style="margin-top:6px">Etapa: ' + esc(c.etapa) + '</div></div></div>' +
@@ -418,7 +421,7 @@ function pintarCaso() {
     '<div id="contenido"></div>';
   $('#volver').onclick = function (e) { e.preventDefault(); S.caso = null; pintar(); };
   document.querySelectorAll('[data-p]').forEach(function (b) { b.onclick = function () { S.pestana = b.dataset.p; pintarCaso(); }; });
-  ({ ficha: pFicha, instrumentos: pInstrumentos, parcial: pParcial, aprobaciones: pAprobaciones, final: pFinal })[S.pestana]();
+  ({ ficha: pFicha, instrumentos: pInstrumentos, parcial: pParcial, aprobaciones: pAprobaciones, final: pFinal, estudios: pEstudios })[S.pestana]();
 }
 
 function sel(nombre, valor, opciones) {
@@ -700,20 +703,24 @@ function pAprobaciones() {
   else if (c.etapa === 'Redacción') cab = '<div class="nota">Todo está decidido. Pide a Claude la redacción del informe final:</div>' + instruccion('Redacta el informe del caso ' + c.caso_id);
   var grupos = [['enfoque', 'Etiquetas de enfoque'], ['acotacion', 'Acotaciones (contraste entre fuentes)'], ['recomendacion', 'Recomendaciones']];
   var nPend = ps.filter(function (p) { return String(p.estado) === 'por aprobar'; }).length;
+  var nSol = solicitudesPendientes().length;
+  if (nSol) cab += '<div class="nota">Hay ' + nSol + (nSol === 1 ? ' pedido' : ' pedidos') + ' para Claude. Pídele en el proyecto Scanner Comercial:</div>' + instruccion('Atiende las solicitudes del caso ' + c.caso_id);
   if (nPend > 1) cab += '<div class="fila" style="margin-bottom:8px"><button class="btn btn-azul btn-chico" id="btn-todas">Aprobar todas las pendientes (' + nPend + ')</button><span class="sec">Luego puedes deshacer o editar cualquiera.</span></div>';
   $('#contenido').innerHTML = '<div class="caja">' + cab + grupos.map(function (g) {
-    var del = ps.filter(function (p) { return String(p.tipo) === g[0]; });
+    var del = ps.filter(function (p) { return String(p.tipo) === g[0] && String(p.estado) !== 'reemplazada'; });
     if (!del.length) return '';
     return '<h3>' + g[1] + '</h3>' + del.map(function (p) {
       var dec = String(p.estado);
       return '<div class="propuesta ' + esc(dec) + '" data-pid="' + esc(p.propuesta_id) + '">' +
-        '<div class="fila"><span class="chip">' + esc(dec) + '</span>' + (p.pregunta ? '<span class="sec">' + (String(p.tipo) === 'acotacion' ? 'Cuadro ' : 'Pregunta ') + esc(p.pregunta) + '</span>' : '') + '</div>' +
+        '<div class="fila"><span class="chip">' + esc(dec === 'reanalizar' ? 'en reanálisis' : dec) + '</span>' + (p.pregunta ? '<span class="sec">' + (String(p.tipo) === 'acotacion' ? 'Cuadro ' : 'Pregunta ') + esc(p.pregunta) + '</span>' : '') + '</div>' +
         '<div class="texto">' + esc(p.texto) + '</div>' +
         (String(p.tipo) === 'acotacion' ? sustentoAcotacion(p.pregunta, dec === 'por aprobar') : '') +
         (dec === 'editada' ? '<div><strong>Texto aprobado:</strong> ' + esc(p.texto_aprobado) + '</div>' : '') +
+        (dec === 'reanalizar' ? pedidoReanalisis(p) :
         '<div class="fila">' + (dec === 'por aprobar' ?
           '<button class="btn btn-azul btn-chico" data-d="aprobada">Aprobar</button><button class="btn btn-borde btn-chico" data-d="editar">Editar</button><button class="btn btn-peligro btn-chico" data-d="rechazada">Rechazar</button>' :
-          '<span class="sec">' + esc(p.decidido_por) + ' · ' + fecha(p.fecha) + '</span><button class="btn btn-borde btn-chico" data-d="por aprobar">Deshacer</button>') + '</div></div>';
+          '<span class="sec">' + esc(p.decidido_por) + ' · ' + fecha(p.fecha) + '</span><button class="btn btn-borde btn-chico" data-d="por aprobar">Deshacer</button>') +
+          '<button class="btn btn-borde btn-chico" data-re="1">Volver a analizar</button></div><div class="hueco-re"></div>') + '</div>';
     }).join('');
   }).join('') + '</div>';
   document.querySelectorAll('[data-copiar]').forEach(function (b) { b.onclick = function () { navigator.clipboard && navigator.clipboard.writeText(b.dataset.copiar); aviso('Copiado.'); }; });
@@ -733,6 +740,25 @@ function pAprobaciones() {
       }).catch(function (e) { caja.classList.remove('guardando'); aviso(e.message || 'Sin conexión.'); });
     };
   });
+  document.querySelectorAll('.propuesta [data-re]').forEach(function (b) {
+    b.onclick = function () {
+      var caja = b.closest('.propuesta'), hueco = caja.querySelector('.hueco-re'), pid = caja.dataset.pid;
+      if (hueco.innerHTML) { hueco.innerHTML = ''; return; }
+      hueco.innerHTML = formEnfoque('¿Desde qué área o enfoque debe Claude volver a escribirla?', 'Ej.: mirar solo lo que dicen los clientes y la competencia', 'Pedir nueva versión');
+      hueco.querySelector('[data-cerrar]').onclick = function () { hueco.innerHTML = ''; };
+      hueco.querySelector('[data-enviar]').onclick = function () {
+        var v = leerEnfoque(hueco); if (!v) return;
+        caja.classList.add('guardando');
+        api('pedirReanalisis', { caso_id: c.caso_id, propuesta_id: pid, enfoque: v.enfoque, nota: v.nota }).then(function (j) {
+          var p = ps.filter(function (x) { return String(x.propuesta_id) === pid; })[0];
+          p.estado = 'reanalizar'; p.texto_aprobado = ''; p.decidido_por = S.yo.codigo; p.fecha = j.fecha;
+          (S.caso.solicitudes = S.caso.solicitudes || []).push({ solicitud_id: j.solicitud_id, caso_id: c.caso_id, tipo: 'reanalisis', propuesta_id: pid, enfoque: v.enfoque, nota: v.nota, estado: 'pendiente', pedido_por: S.yo.codigo, fecha: j.fecha });
+          trasDecidir(c, j.etapa); aviso('Pedido enviado. Pide a Claude que atienda las solicitudes del caso.');
+        }).catch(function (e) { caja.classList.remove('guardando'); aviso(e.message || 'Sin conexión.'); });
+      };
+    };
+  });
+  enlazarCancelar(c, function (j) { trasDecidir(c, j.etapa); });
   var bt = $('#btn-todas');
   if (bt) bt.onclick = function () {
     hacer(bt, async function () {
@@ -751,8 +777,75 @@ function trasDecidir(c, etapa) {
   var y = window.scrollY; pintarNav(); pintarCaso(); window.scrollTo(0, y);
 }
 
+/* ---------- Pedidos a Claude: volver a analizar y estudios complementarios ---------- */
+function esComplementario(inf) { return String(inf.tipo || '').trim().toLowerCase() === 'complementario'; }
+function solicitudesPendientes(tipo) {
+  return (S.caso.solicitudes || []).filter(function (x) { return String(x.estado) === 'pendiente' && (!tipo || String(x.tipo) === tipo); });
+}
+function enfoquesDisponibles() {
+  var base = ['Área comercial: cliente, competencia y percepción del mercado', 'Clientes: satisfacción, motivos de compra y problemas', 'Competencia y precios', 'Fuerza de ventas y gestión comercial'];
+  var secc = []; (S.caso.cuadros || []).forEach(function (q) { var x = String(q.seccion || '').trim(); if (x && secc.indexOf(x) < 0) secc.push(x); });
+  return base.concat(secc.map(function (x) { return 'Sección: ' + x; }));
+}
+function formEnfoque(titulo, ayuda, boton) {
+  return '<div class="form-re"><label><strong>' + esc(titulo) + '</strong></label><select data-enfoque><option value="">Elegir…</option>' +
+    enfoquesDisponibles().map(function (e) { return '<option>' + esc(e) + '</option>'; }).join('') + '<option value="otro">Otro (lo escribo abajo)</option></select>' +
+    '<textarea data-nota rows="2" placeholder="' + esc(ayuda) + '"></textarea>' +
+    '<div class="fila"><button class="btn btn-azul btn-chico" data-enviar>' + esc(boton) + '</button><button class="btn btn-borde btn-chico" data-cerrar>Cancelar</button></div></div>';
+}
+function leerEnfoque(caja) {
+  var e = caja.querySelector('[data-enfoque]').value, n = caja.querySelector('[data-nota]').value.trim();
+  if (!e) { aviso('Elige el área o enfoque.'); return null; }
+  if (e === 'otro') { if (!n) { aviso('Escribe el enfoque en la nota.'); return null; } e = n; n = ''; }
+  return { enfoque: e, nota: n };
+}
+function pedidoReanalisis(p) {
+  var s = (S.caso.solicitudes || []).filter(function (x) { return String(x.propuesta_id) === String(p.propuesta_id) && String(x.estado) === 'pendiente'; }).pop();
+  return '<div class="fila"><span class="sec crece">Pediste a Claude una nueva versión' + (s ? ' desde: <strong>' + esc(s.enfoque) + '</strong>' + (s.nota ? ' · ' + esc(s.nota) : '') : '') + '</span>' +
+    (s ? '<button class="btn btn-borde btn-chico" data-cancelar="' + esc(s.solicitud_id) + '">Cancelar pedido</button>' : '') + '</div>';
+}
+function enlazarCancelar(c, despues) {
+  document.querySelectorAll('[data-cancelar]').forEach(function (b) {
+    b.onclick = function () {
+      hacer(b, async function () {
+        var sid = b.dataset.cancelar, j = await api('cancelarSolicitud', { caso_id: c.caso_id, solicitud_id: sid });
+        var s = (S.caso.solicitudes || []).filter(function (x) { return String(x.solicitud_id) === sid; })[0];
+        if (s) {
+          s.estado = 'cancelada';
+          if (s.tipo === 'reanalisis') (S.caso.propuestas || []).forEach(function (p) { if (String(p.propuesta_id) === String(s.propuesta_id)) { p.estado = 'por aprobar'; p.texto_aprobado = ''; p.decidido_por = ''; p.fecha = ''; } });
+        }
+        despues(j); aviso('Pedido cancelado.');
+      });
+    };
+  });
+}
+function pEstudios() {
+  var c = S.caso.caso;
+  var inf = (S.caso.informes || []).filter(esComplementario).sort(function (a, b) { return String(b.fecha).localeCompare(String(a.fecha)); });
+  var pend = solicitudesPendientes('estudio');
+  $('#contenido').innerHTML = '<div class="caja"><p class="sec">Estudios que Claude arma aparte del diagnóstico, releyendo solo las preguntas de un enfoque. No reemplazan al informe final.</p>' +
+    (inf.length ? '<table><thead><tr><th>Estudio</th><th>Enfoque</th><th>Fecha</th><th>Documento</th></tr></thead><tbody>' + inf.map(function (x) {
+      return '<tr><td>' + esc(x.titulo || 'Estudio complementario') + (x.version ? ' · v' + esc(x.version) : '') + '</td><td>' + esc(x.enfoque) + '</td><td>' + fecha(x.fecha) + '</td><td>' +
+        (/^https:\/\//.test(String(x.enlace_word)) ? '<a href="' + esc(x.enlace_word) + '" target="_blank" rel="noopener">Abrir</a>' : esc(x.enlace_word)) + '</td></tr>';
+    }).join('') + '</tbody></table>' : '<p class="vacio">Todavía no hay estudios complementarios.</p>') + '</div>' +
+    (pend.length ? '<div class="caja"><h3>Pedidos en espera</h3>' + pend.map(function (s) {
+      return '<div class="fila"><span class="crece"><strong>' + esc(s.enfoque) + '</strong>' + (s.nota ? ' · ' + esc(s.nota) : '') + ' <span class="sec">· ' + fecha(s.fecha) + '</span></span><button class="btn btn-borde btn-chico" data-cancelar="' + esc(s.solicitud_id) + '">Cancelar</button></div>';
+    }).join('') + '<div class="nota">Pide a Claude en el proyecto Scanner Comercial:</div>' + instruccion('Atiende las solicitudes del caso ' + c.caso_id) + '</div>' : '') +
+    '<div class="caja" id="nuevo-estudio">' + formEnfoque('Pedir un estudio complementario', 'Qué quieres que mire o responda el estudio (opcional)', 'Pedir estudio').replace('<button class="btn btn-borde btn-chico" data-cerrar>Cancelar</button>', '') + '</div>';
+  document.querySelectorAll('[data-copiar]').forEach(function (b) { b.onclick = function () { navigator.clipboard && navigator.clipboard.writeText(b.dataset.copiar); aviso('Copiado.'); }; });
+  enlazarCancelar(c, function () { pEstudios(); });
+  var caja = $('#nuevo-estudio'), b = caja.querySelector('[data-enviar]');
+  b.onclick = function () {
+    var v = leerEnfoque(caja); if (!v) return;
+    hacer(b, async function () {
+      var j = await api('pedirEstudio', { caso_id: c.caso_id, enfoque: v.enfoque, nota: v.nota });
+      (S.caso.solicitudes = S.caso.solicitudes || []).push({ solicitud_id: j.solicitud_id, caso_id: c.caso_id, tipo: 'estudio', enfoque: v.enfoque, nota: v.nota, estado: 'pendiente', pedido_por: S.yo.codigo, fecha: j.fecha });
+      memGuardar('caso:' + c.caso_id, S.caso); pEstudios(); aviso('Estudio pedido.');
+    });
+  };
+}
 function pFinal() {
-  var inf = (S.caso.informes || []).slice().sort(function (a, b) { return Number(b.version) - Number(a.version); });
+  var inf = (S.caso.informes || []).filter(function (x) { return !esComplementario(x); }).slice().sort(function (a, b) { return Number(b.version) - Number(a.version); });
   $('#contenido').innerHTML = '<div class="caja">' + (inf.length ? '<table><thead><tr><th>Versión</th><th>Fecha</th><th>Informe</th><th>Notas</th></tr></thead><tbody>' + inf.map(function (x, k) {
     return '<tr><td>' + esc(x.version) + (k === 0 ? ' <span class="chip cerrado">vigente</span>' : '') + '</td><td>' + fecha(x.fecha) + '</td><td>' +
       (/^https:\/\//.test(String(x.enlace_word)) ? '<a href="' + esc(x.enlace_word) + '" target="_blank" rel="noopener">Abrir informe</a>' : esc(x.enlace_word)) + '</td><td>' + esc(x.notas) + '</td></tr>';
