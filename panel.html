@@ -87,6 +87,10 @@ td{padding:10px 8px;border-bottom:1px solid var(--gris);vertical-align:top}
 .propuesta.aprobada,.propuesta.editada{border-color:var(--ok)} .propuesta.rechazada{opacity:.6}
 .propuesta.guardando{opacity:.55;pointer-events:none}
 .propuesta .texto{white-space:pre-line}
+.est-titulo{font-family:var(--titulos);font-weight:700;font-size:16px;color:var(--azul)}
+.est-acciones{margin:0;padding-left:20px} .est-acciones li{margin:2px 0}
+.est-datos{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px}
+.form-est label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600} .form-est .fila label{flex:1;min-width:140px}
 .sustento{border-top:1px dashed var(--divisor);padding-top:8px}
 .sustento summary{cursor:pointer;color:var(--azul);font-weight:600;font-size:14px}
 .sustento .cuadro{border-top:0}
@@ -413,7 +417,7 @@ function ponerCaso(id, j) {
   S.casos = S.casos.map(function (c) { return c.caso_id === id ? j.caso : c; });
 }
 function pintarCaso() {
-  var c = S.caso.caso, P = [['ficha', 'Ficha'], ['instrumentos', 'Instrumentos'], ['parcial', 'Informe parcial'], ['aprobaciones', 'Aprobaciones'], ['final', 'Informe final'], ['estudios', 'Estudios complementarios']];
+  var c = S.caso.caso, P = [['ficha', 'Ficha'], ['instrumentos', 'Instrumentos'], ['parcial', 'Informe parcial'], ['aprobaciones', 'Aprobaciones'], ['final', 'Informe final'], ['estudios', 'Estudios complementarios'], ['plan', 'Plan de marketing']];
   $('#vista').innerHTML = '<div><a href="#" id="volver">← Volver</a></div>' +
     '<div class="fila"><div class="crece"><p class="eyebrow">' + esc(c.caso_id) + (S.yo.rol === 'admin' ? ' · ' + esc(nombreUsuario(c.consultor)) : '') + '</p><h1>' + esc(c.razon_social) + '</h1>' +
     '<div class="etapa" style="margin-top:6px">Etapa: ' + esc(c.etapa) + '</div></div></div>' +
@@ -421,7 +425,7 @@ function pintarCaso() {
     '<div id="contenido"></div>';
   $('#volver').onclick = function (e) { e.preventDefault(); S.caso = null; pintar(); };
   document.querySelectorAll('[data-p]').forEach(function (b) { b.onclick = function () { S.pestana = b.dataset.p; pintarCaso(); }; });
-  ({ ficha: pFicha, instrumentos: pInstrumentos, parcial: pParcial, aprobaciones: pAprobaciones, final: pFinal, estudios: pEstudios })[S.pestana]();
+  ({ ficha: pFicha, instrumentos: pInstrumentos, parcial: pParcial, aprobaciones: pAprobaciones, final: pFinal, estudios: pEstudios, plan: pPlan })[S.pestana]();
 }
 
 function sel(nombre, valor, opciones) {
@@ -702,7 +706,7 @@ function pAprobaciones() {
   else if (!ps.length) cab = '<div class="nota">Todo está cerrado. Pide a Claude, en el proyecto Scanner Comercial, que lea el caso y proponga enfoques, acotaciones y recomendaciones:</div>' + instruccion('Propuestas del caso ' + c.caso_id);
   else if (c.etapa === 'Redacción') cab = '<div class="nota">Todo está decidido. Pide a Claude la redacción del informe final:</div>' + instruccion('Redacta el informe del caso ' + c.caso_id);
   var grupos = [['enfoque', 'Etiquetas de enfoque'], ['acotacion', 'Acotaciones (contraste entre fuentes)'], ['recomendacion', 'Recomendaciones']];
-  var nPend = ps.filter(function (p) { return String(p.estado) === 'por aprobar'; }).length;
+  var nPend = ps.filter(function (p) { return String(p.estado) === 'por aprobar' && String(p.tipo) !== 'estrategia'; }).length;
   var nSol = solicitudesPendientes().length;
   if (nSol) cab += '<div class="nota">Hay ' + nSol + (nSol === 1 ? ' pedido' : ' pedidos') + ' para Claude. Pídele en el proyecto Scanner Comercial:</div>' + instruccion('Atiende las solicitudes del caso ' + c.caso_id);
   if (nPend > 1) cab += '<div class="fila" style="margin-bottom:8px"><button class="btn btn-azul btn-chico" id="btn-todas">Aprobar todas las pendientes (' + nPend + ')</button><span class="sec">Luego puedes deshacer o editar cualquiera.</span></div>';
@@ -724,20 +728,47 @@ function pAprobaciones() {
     }).join('');
   }).join('') + '</div>';
   document.querySelectorAll('[data-copiar]').forEach(function (b) { b.onclick = function () { navigator.clipboard && navigator.clipboard.writeText(b.dataset.copiar); aviso('Copiado.'); }; });
+  enlazarPropuestas(c, ps);
+  enlazarCancelar(c, function (j) { trasDecidir(c, j.etapa); });
+  var bt = $('#btn-todas');
+  if (bt) bt.onclick = function () {
+    hacer(bt, async function () {
+      var j = await api('decidirPropuestas', { caso_id: c.caso_id });
+      ps.forEach(function (p) { if (String(p.estado) === 'por aprobar' && String(p.tipo) !== 'estrategia') { p.estado = 'aprobada'; p.texto_aprobado = p.texto; p.decidido_por = S.yo.codigo; p.fecha = j.fecha; } });
+      trasDecidir(c, j.etapa); aviso('Listo: ' + j.aprobadas + ' propuestas aprobadas.');
+    });
+  };
+}
+// Actualiza contadores y etapa sin volver a descargar el caso
+function trasDecidir(c, etapa) {
+  var n = (S.caso.propuestas || []).filter(function (p) { return String(p.estado) === 'por aprobar'; }).length;
+  c.por_aprobar = n; if (etapa) c.etapa = etapa;
+  S.casos = S.casos.map(function (x) { return x.caso_id === c.caso_id ? Object.assign(x, { por_aprobar: n, etapa: c.etapa }) : x; });
+  memGuardar('caso:' + c.caso_id, S.caso); memGuardar('sesion', { usuario: S.yo, casos: S.casos, usuarios: S.usuarios });
+  var y = window.scrollY; pintarNav(); pintarCaso(); window.scrollTo(0, y);
+}
+
+// Botones de cada tarjeta de propuesta: aprobar, editar, rechazar, deshacer y volver a analizar
+function decidir(caja, pid, d, texto) {
+  var c = S.caso.caso, ps = S.caso.propuestas || [];
+  // Se guarda en segundo plano: solo esa tarjeta queda en espera, el resto de la pantalla sigue usable
+  caja.classList.add('guardando');
+  api('decidirPropuesta', { caso_id: c.caso_id, propuesta_id: pid, decision: d, texto: texto || '' }).then(function (j) {
+    var p = ps.filter(function (x) { return String(x.propuesta_id) === pid; })[0];
+    p.estado = d; p.texto_aprobado = j.texto_aprobado || ''; p.decidido_por = d === 'por aprobar' ? '' : S.yo.codigo; p.fecha = j.fecha;
+    trasDecidir(c, j.etapa);
+  }).catch(function (e) { caja.classList.remove('guardando'); aviso(e.message || 'Sin conexión.'); });
+}
+function enlazarPropuestas(c, ps, alEditar) {
   document.querySelectorAll('.propuesta [data-d]').forEach(function (b) {
     b.onclick = function () {
       var caja = b.closest('.propuesta'), pid = caja.dataset.pid, d = b.dataset.d, texto = '';
+      var p = ps.filter(function (x) { return String(x.propuesta_id) === pid; })[0];
       if (d === 'editar') {
-        var p = ps.filter(function (x) { return String(x.propuesta_id) === pid; })[0];
+        if (alEditar) { alEditar(caja, p); return; }
         texto = prompt('Edita el texto que irá al informe:', p.texto); if (texto === null) return; d = 'editada';
       }
-      // Se guarda en segundo plano: solo esa tarjeta queda en espera, el resto de la pantalla sigue usable
-      caja.classList.add('guardando');
-      api('decidirPropuesta', { caso_id: c.caso_id, propuesta_id: pid, decision: d, texto: texto }).then(function (j) {
-        var p = ps.filter(function (x) { return String(x.propuesta_id) === pid; })[0];
-        p.estado = d; p.texto_aprobado = j.texto_aprobado || ''; p.decidido_por = d === 'por aprobar' ? '' : S.yo.codigo; p.fecha = j.fecha;
-        trasDecidir(c, j.etapa);
-      }).catch(function (e) { caja.classList.remove('guardando'); aviso(e.message || 'Sin conexión.'); });
+      decidir(caja, pid, d, texto);
     };
   });
   document.querySelectorAll('.propuesta [data-re]').forEach(function (b) {
@@ -758,23 +789,6 @@ function pAprobaciones() {
       };
     };
   });
-  enlazarCancelar(c, function (j) { trasDecidir(c, j.etapa); });
-  var bt = $('#btn-todas');
-  if (bt) bt.onclick = function () {
-    hacer(bt, async function () {
-      var j = await api('decidirPropuestas', { caso_id: c.caso_id });
-      ps.forEach(function (p) { if (String(p.estado) === 'por aprobar') { p.estado = 'aprobada'; p.texto_aprobado = p.texto; p.decidido_por = S.yo.codigo; p.fecha = j.fecha; } });
-      trasDecidir(c, j.etapa); aviso('Listo: ' + j.aprobadas + ' propuestas aprobadas.');
-    });
-  };
-}
-// Actualiza contadores y etapa sin volver a descargar el caso
-function trasDecidir(c, etapa) {
-  var n = (S.caso.propuestas || []).filter(function (p) { return String(p.estado) === 'por aprobar'; }).length;
-  c.por_aprobar = n; if (etapa) c.etapa = etapa;
-  S.casos = S.casos.map(function (x) { return x.caso_id === c.caso_id ? Object.assign(x, { por_aprobar: n, etapa: c.etapa }) : x; });
-  memGuardar('caso:' + c.caso_id, S.caso); memGuardar('sesion', { usuario: S.yo, casos: S.casos, usuarios: S.usuarios });
-  var y = window.scrollY; pintarNav(); pintarCaso(); window.scrollTo(0, y);
 }
 
 /* ---------- Pedidos a Claude: volver a analizar y estudios complementarios ---------- */
@@ -850,6 +864,124 @@ function pFinal() {
     return '<tr><td>' + esc(x.version) + (k === 0 ? ' <span class="chip cerrado">vigente</span>' : '') + '</td><td>' + fecha(x.fecha) + '</td><td>' +
       (/^https:\/\//.test(String(x.enlace_word)) ? '<a href="' + esc(x.enlace_word) + '" target="_blank" rel="noopener">Abrir informe</a>' : esc(x.enlace_word)) + '</td><td>' + esc(x.notas) + '</td></tr>';
   }).join('') + '</tbody></table>' : '<p class="vacio">Todavía no hay informe final. Claude lo deja aquí cuando termina la redacción.</p>') + '</div>';
+}
+
+/* ---------- Plan de marketing: estrategias del plan a un año y envío a la App Plan ---------- */
+function trimestreDe(e) { var p = (Number(e.urgencia) || 0) + (Number(e.impacto) || 0); return p >= 9 ? 1 : p >= 7 ? 2 : p >= 5 ? 3 : 4; }
+function leerEstrategia(p) {
+  var t = String(p.estado) === 'editada' && String(p.texto_aprobado || '').trim() ? p.texto_aprobado : p.texto;
+  try { return JSON.parse(String(t)); } catch (e) { return { estrategia: String(t || ''), acciones: [] }; }
+}
+function tarjetaEstrategia(p) {
+  var e = leerEstrategia(p), dec = String(p.estado), t = trimestreDe(e), pres = Number(e.presupuesto) || 0;
+  return '<div class="propuesta estrategia ' + esc(dec) + '" data-pid="' + esc(p.propuesta_id) + '">' +
+    '<div class="fila"><span class="chip">' + esc(dec === 'reanalizar' ? 'en reanálisis' : dec) + '</span><span class="chip">' + esc(e.componente || p.pregunta) + '</span>' +
+    '<span class="sec">Urgencia ' + esc(e.urgencia) + ' · Impacto ' + esc(e.impacto) + ' · Trimestre ' + t + '</span></div>' +
+    '<div class="est-titulo">' + esc(e.estrategia) + '</div>' +
+    (e.problematica ? '<div><span class="sec">Problemática:</span> ' + esc(e.problematica) + '</div>' : '') +
+    '<ol class="est-acciones">' + (e.acciones || []).filter(String).map(function (a) { return '<li>' + esc(a) + '</li>'; }).join('') + '</ol>' +
+    '<div class="est-datos"><span><span class="sec">KPI:</span> ' + esc(e.kpi || '—') + '</span><span><span class="sec">Responsable:</span> ' + esc(e.responsable || 'Por asignar') + '</span>' +
+    '<span><span class="sec">Presupuesto:</span> ' + (pres ? 'S/ ' + pres.toLocaleString('es-PE') : 'Gestión') + '</span>' +
+    '<span><span class="sec">Servicio Mercadeando:</span> ' + esc(e.servicio || '—') + '</span></div>' +
+    (e.consideraciones ? '<details class="sustento"><summary>Consideraciones</summary><div>' + esc(e.consideraciones) + '</div></details>' : '') +
+    (dec === 'reanalizar' ? pedidoReanalisis(p) :
+    '<div class="fila">' + (dec === 'por aprobar' ?
+      '<button class="btn btn-azul btn-chico" data-d="aprobada">Aprobar</button><button class="btn btn-borde btn-chico" data-d="editar">Editar</button><button class="btn btn-peligro btn-chico" data-d="rechazada">Rechazar</button>' :
+      '<span class="sec">' + esc(p.decidido_por) + ' · ' + fecha(p.fecha) + '</span><button class="btn btn-borde btn-chico" data-d="por aprobar">Deshacer</button>') +
+      '<button class="btn btn-borde btn-chico" data-re="1">Volver a analizar</button></div><div class="hueco-re"></div>') + '</div>';
+}
+function formEstrategia(e) {
+  var serv = (S.caso.plan && S.caso.plan.servicios) || [], n15 = [['1', '1'], ['2', '2'], ['3', '3'], ['4', '4'], ['5', '5']];
+  if (e.servicio && serv.indexOf(e.servicio) < 0) serv = serv.concat([e.servicio]);
+  var acc = (e.acciones || []).slice(); while (acc.length < 5) acc.push('');
+  var campo = function (n, et, v, filas) { return '<label>' + et + '<textarea name="' + n + '" rows="' + (filas || 2) + '">' + esc(v || '') + '</textarea></label>'; };
+  return '<div class="form-re form-est">' +
+    '<label>Componente<input name="componente" value="' + esc(e.componente || '') + '"></label>' +
+    campo('estrategia', 'Estrategia', e.estrategia) + campo('problematica', 'Problemática', e.problematica) +
+    '<div class="fila"><label>Urgencia (1 a 5)' + sel('urgencia', String(e.urgencia || ''), n15) + '</label><label>Impacto (1 a 5)' + sel('impacto', String(e.impacto || ''), n15) + '</label>' +
+    '<label>Presupuesto S/ (0 = gestión)<input name="presupuesto" type="number" min="0" value="' + esc(e.presupuesto || 0) + '"></label></div>' +
+    acc.map(function (a, i) { return '<label>Acción ' + (i + 1) + '<input name="accion" value="' + esc(a) + '"></label>'; }).join('') +
+    '<label>KPI<input name="kpi" value="' + esc(e.kpi || '') + '"></label><label>Responsable<input name="responsable" value="' + esc(e.responsable || '') + '"></label>' +
+    '<label>Servicio Mercadeando sugerido' + sel('servicio', e.servicio || '', serv.map(function (s) { return [s, s]; })) + '</label>' +
+    campo('consideraciones', 'Consideraciones', e.consideraciones, 3) +
+    '<div class="fila"><button class="btn btn-azul btn-chico" data-guardar>Guardar cambios</button><button class="btn btn-borde btn-chico" data-cerrar>Cancelar</button></div></div>';
+}
+function leerFormEstrategia(f) {
+  var v = function (n) { var x = f.querySelector('[name="' + n + '"]'); return x ? x.value.trim() : ''; };
+  var o = { componente: v('componente'), estrategia: v('estrategia'), problematica: v('problematica'), urgencia: Number(v('urgencia')), impacto: Number(v('impacto')),
+    presupuesto: Number(v('presupuesto')) || 0, kpi: v('kpi'), responsable: v('responsable'), servicio: v('servicio'), consideraciones: v('consideraciones'),
+    acciones: Array.prototype.map.call(f.querySelectorAll('[name="accion"]'), function (x) { return x.value.trim(); }).filter(String) };
+  if (!o.estrategia) { aviso('Escribe la estrategia.'); return null; }
+  if (!o.urgencia || !o.impacto) { aviso('Elige la urgencia y el impacto.'); return null; }
+  if (!o.acciones.length) { aviso('Escribe al menos una acción.'); return null; }
+  return o;
+}
+function pPlan() {
+  var c = S.caso.caso, ps = S.caso.propuestas || [], d = S.caso.datos || {}, plan = S.caso.plan || {};
+  var est = ps.filter(function (p) { return String(p.tipo) === 'estrategia' && String(p.estado) !== 'reemplazada'; });
+  var hayFinal = (S.caso.informes || []).some(function (x) { return !esComplementario(x); });
+  var nPend = est.filter(function (p) { return String(p.estado) === 'por aprobar'; }).length;
+  var aprob = est.filter(function (p) { return /^(aprobada|editada)$/.test(String(p.estado)); });
+  var enviado = String(d.plan_cliente_id || '').trim();
+  var cab = '<p class="sec">El plan de marketing a un año sale del diagnóstico. Lo que apruebes aquí pasa a la App Plan, donde el cliente lo sigue con evidencias, consultas y revisiones trimestrales.</p>';
+  if (!est.length) cab += hayFinal ? '<div class="nota">Pide a Claude, en el proyecto Scanner Comercial, que proponga el plan a partir de las recomendaciones aprobadas:</div>' + instruccion('Propón el plan de marketing del caso ' + c.caso_id)
+    : '<div class="nota">El plan se pide cuando el informe final está listo.</div>';
+  var nSol = solicitudesPendientes('reanalisis').filter(function (s) { return est.some(function (p) { return String(p.propuesta_id) === String(s.propuesta_id); }); }).length;
+  if (nSol) cab += '<div class="nota">Hay ' + nSol + (nSol === 1 ? ' estrategia' : ' estrategias') + ' para volver a analizar. Pide a Claude:</div>' + instruccion('Atiende las solicitudes del caso ' + c.caso_id);
+  if (nPend > 1) cab += '<div class="fila"><button class="btn btn-azul btn-chico" id="btn-todas-plan">Aprobar todas las pendientes (' + nPend + ')</button><span class="sec">Luego puedes deshacer o editar cualquiera.</span></div>';
+  var porT = [1, 2, 3, 4].map(function (t) { return est.filter(function (p) { return trimestreDe(leerEstrategia(p)) === t; }); });
+  var nombresT = ['Trimestre 1 · urgente e importante', 'Trimestre 2', 'Trimestre 3', 'Trimestre 4'];
+  var cuerpo = porT.map(function (l, i) { return l.length ? '<h3>' + nombresT[i] + ' (' + l.length + ')</h3>' + l.map(tarjetaEstrategia).join('') : ''; }).join('');
+  var envio = '';
+  if (aprob.length && !nPend && !est.some(function (p) { return String(p.estado) === 'reanalizar'; })) {
+    var hoy = new Date(), sig = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 1), mes = sig.getFullYear() + '-' + String(sig.getMonth() + 1).padStart(2, '0');
+    envio = '<div class="caja" id="envio-plan"><h3>' + (enviado ? 'Plan en la App Plan' : 'Enviar el plan al cliente') + '</h3>' +
+      (enviado ? '<p>Enviado el ' + fecha(d.plan_enviado) + ' (cliente ' + esc(enviado) + '). Si cambiaste estrategias, actualízalo: se reemplazan las estrategias del cliente y sus evidencias de acciones con el mismo número se mantienen.</p>' +
+        (plan.url ? '<p><a href="' + esc(plan.url) + '" target="_blank" rel="noopener">Abrir la App Plan</a></p>' : '')
+      : '<p class="sec">Se crea el cliente en la App Plan con ' + aprob.length + ' estrategias aprobadas y su usuario de acceso. La contraseña temporal se muestra una sola vez.</p>') +
+      '<div class="form-re form-est"><label>Mes de inicio del plan<input type="month" name="inicio_plan" value="' + mes + '"></label>' +
+      (enviado ? '' : '<label>Usuario del cliente (sin espacios)<input name="usuario" placeholder="ej. hidraulica.andina"></label>' +
+        '<label>Nombre para mostrar<input name="nombre" value="' + esc(d.contacto || c.razon_social) + '"></label>' +
+        '<label>Correo del cliente (para avisarle de las respuestas)<input name="correo" type="email"></label>' +
+        '<label>Correo del consultor (recibe sus consultas; opcional)<input name="consultor_correo" type="email"></label>') +
+      '<div class="fila"><button class="btn btn-azul btn-chico" id="btn-enviar-plan">' + (enviado ? 'Actualizar el plan en la App Plan' : 'Crear acceso y enviar el plan') + '</button></div></div><div id="resultado-plan"></div></div>';
+  }
+  $('#contenido').innerHTML = '<div class="caja">' + cab + (cuerpo || '') + '</div>' + envio;
+  document.querySelectorAll('[data-copiar]').forEach(function (b) { b.onclick = function () { navigator.clipboard && navigator.clipboard.writeText(b.dataset.copiar); aviso('Copiado.'); }; });
+  enlazarPropuestas(c, ps, function (caja, p) {
+    var hueco = caja.querySelector('.hueco-re');
+    if (hueco.innerHTML) { hueco.innerHTML = ''; return; }
+    hueco.innerHTML = formEstrategia(leerEstrategia(p));
+    hueco.querySelector('[data-cerrar]').onclick = function () { hueco.innerHTML = ''; };
+    hueco.querySelector('[data-guardar]').onclick = function () { var o = leerFormEstrategia(hueco); if (o) decidir(caja, p.propuesta_id, 'editada', JSON.stringify(o)); };
+  });
+  enlazarCancelar(c, function (j) { trasDecidir(c, j.etapa); });
+  var bt = $('#btn-todas-plan');
+  if (bt) bt.onclick = function () {
+    hacer(bt, async function () {
+      var j = await api('decidirPropuestas', { caso_id: c.caso_id, grupo: 'plan' });
+      est.forEach(function (p) { if (String(p.estado) === 'por aprobar') { p.estado = 'aprobada'; p.texto_aprobado = p.texto; p.decidido_por = S.yo.codigo; p.fecha = j.fecha; } });
+      trasDecidir(c, j.etapa); aviso('Listo: ' + j.aprobadas + ' estrategias aprobadas.');
+    });
+  };
+  var be = $('#btn-enviar-plan');
+  if (be) be.onclick = function () {
+    var f = $('#envio-plan'), v = function (n) { var x = f.querySelector('[name="' + n + '"]'); return x ? x.value.trim() : ''; };
+    if (!v('inicio_plan')) { aviso('Elige el mes de inicio.'); return; }
+    if (!enviado && !v('usuario')) { aviso('Escribe el usuario del cliente.'); return; }
+    hacer(be, async function () {
+      var j = await api('enviarPlan', { caso_id: c.caso_id, inicio_plan: v('inicio_plan'), usuario: v('usuario'), nombre: v('nombre'), correo: v('correo'), consultor_correo: v('consultor_correo') });
+      d.plan_cliente_id = j.cliente_id; d.plan_enviado = j.fecha; c.etapa = j.etapa; if (j.url) plan.url = j.url;
+      trasDecidir(c, j.etapa);
+      if (j.clave) {
+        var msg = 'Hola, ya está listo tu plan de marketing en la plataforma de Mercadeando.\n' + (j.url ? 'Ingresa aquí: ' + j.url + '\n' : '') + 'Usuario: ' + j.usuario + '\nContraseña temporal: ' + j.clave + '\nAl entrar puedes cambiarla.';
+        $('#resultado-plan').innerHTML = '<div class="nota"><strong>Acceso creado.</strong> Usuario: <code>' + esc(j.usuario) + '</code> · Contraseña temporal: <code>' + esc(j.clave) + '</code><br>Anótala o envíala ahora: no se vuelve a mostrar.</div>' +
+          '<div class="fila"><button class="btn btn-borde btn-chico" data-copiar="' + esc(msg) + '">Copiar mensaje para el cliente</button></div>';
+        document.querySelectorAll('#resultado-plan [data-copiar]').forEach(function (b) { b.onclick = function () { navigator.clipboard && navigator.clipboard.writeText(b.dataset.copiar); aviso('Copiado.'); }; });
+        $('#resultado-plan').scrollIntoView({ block: 'center' });
+      } else aviso('Plan actualizado en la App Plan (' + j.estrategias + ' estrategias).');
+    });
+  };
 }
 
 /* ---------- arranque ---------- */
