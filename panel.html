@@ -938,13 +938,26 @@ function pPlan() {
     envio = '<div class="caja" id="envio-plan"><h3>' + (enviado ? 'Plan en la App Plan' : 'Enviar el plan al cliente') + '</h3>' +
       (enviado ? '<p>Enviado el ' + fecha(d.plan_enviado) + ' (cliente ' + esc(enviado) + '). Si cambiaste estrategias, actualízalo: se reemplazan las estrategias del cliente y sus evidencias de acciones con el mismo número se mantienen.</p>' +
         (plan.url ? '<p><a href="' + esc(plan.url) + '" target="_blank" rel="noopener">Abrir la App Plan</a></p>' : '')
-      : '<p class="sec">Se crea el cliente en la App Plan con ' + aprob.length + ' estrategias aprobadas y su usuario de acceso. La contraseña temporal se muestra una sola vez.</p>') +
+      : '<p class="sec">Se crea el cliente en la App Plan con ' + aprob.length + ' estrategias aprobadas y su usuario de acceso. El usuario y la contraseña temporal le llegan al cliente por correo.</p>') +
       '<div class="form-re form-est"><label>Mes de inicio del plan<input type="month" name="inicio_plan" value="' + mes + '"></label>' +
       (enviado ? '' : '<label>Usuario del cliente (sin espacios)<input name="usuario" placeholder="ej. hidraulica.andina"></label>' +
         '<label>Nombre para mostrar<input name="nombre" value="' + esc(d.contacto || c.razon_social) + '"></label>' +
-        '<label>Correo del cliente (para avisarle de las respuestas)<input name="correo" type="email"></label>' +
-        '<label>Correo del consultor (recibe sus consultas; opcional)<input name="consultor_correo" type="email"></label>') +
+        '<label>Correo del cliente (recibe su usuario y contraseña)<input name="correo" type="email"></label>' +
+        '<label>Correo del consultor (recibe copia y las consultas; opcional)<input name="consultor_correo" type="email"></label>') +
       '<div class="fila"><button class="btn btn-azul btn-chico" id="btn-enviar-plan">' + (enviado ? 'Actualizar el plan en la App Plan' : 'Crear acceso y enviar el plan') + '</button></div></div><div id="resultado-plan"></div></div>';
+  }
+  if (enviado) {
+    var ac = plan.acceso || {};
+    envio += '<div class="caja" id="acceso-plan"><h3>Acceso del cliente</h3>' +
+      (ac.usuario ? '<p>Usuario: <code>' + esc(ac.usuario) + '</code>' + (ac.correo ? ' · correo: ' + esc(ac.correo) : '') + '</p>'
+        : '<p class="sec">Este cliente todavía no tiene usuario en la App Plan. Créalo aquí.</p>') +
+      '<p class="sec">Genera una contraseña temporal nueva y se envía por correo al cliente, con copia al consultor. La anterior deja de servir.</p>' +
+      '<div class="form-re form-est">' +
+      (ac.usuario ? '' : '<label>Usuario del cliente (sin espacios)<input name="usuario" placeholder="ej. hidraulica.andina"></label>' +
+        '<label>Nombre para mostrar<input name="nombre" value="' + esc(d.contacto || c.razon_social) + '"></label>') +
+      '<label>Correo del cliente<input name="correo" type="email" value="' + esc(ac.correo || '') + '"></label>' +
+      '<label>Correo del consultor (copia; opcional)<input name="consultor_correo" type="email" value="' + esc(ac.consultor_correo || '') + '"></label>' +
+      '<div class="fila"><button class="btn btn-borde btn-chico" id="btn-reenviar-acceso">' + (ac.usuario ? 'Reenviar acceso con contraseña nueva' : 'Crear acceso y enviarlo') + '</button></div></div><div id="resultado-acceso"></div></div>';
   }
   $('#contenido').innerHTML = '<div class="caja">' + cab + (cuerpo || '') + '</div>' + envio;
   document.querySelectorAll('[data-copiar]').forEach(function (b) { b.onclick = function () { navigator.clipboard && navigator.clipboard.writeText(b.dataset.copiar); aviso('Copiado.'); }; });
@@ -970,18 +983,47 @@ function pPlan() {
     if (!v('inicio_plan')) { aviso('Elige el mes de inicio.'); return; }
     if (!enviado && !v('usuario')) { aviso('Escribe el usuario del cliente.'); return; }
     hacer(be, async function () {
-      var j = await api('enviarPlan', { caso_id: c.caso_id, inicio_plan: v('inicio_plan'), usuario: v('usuario'), nombre: v('nombre'), correo: v('correo'), consultor_correo: v('consultor_correo') });
+      var j;
+      try {
+        j = await api('enviarPlan', { caso_id: c.caso_id, inicio_plan: v('inicio_plan'), usuario: v('usuario'), nombre: v('nombre'), correo: v('correo'), consultor_correo: v('consultor_correo') });
+      } catch (e) {
+        if (enviado || !/conectar|tardó|respondió/.test(e.message)) throw e;
+        // La respuesta no llegó: se revisa si el servidor alcanzó a guardar el plan
+        var k = await api('verCaso', { caso_id: c.caso_id }).catch(function () { return null; });
+        if (!k || !String((k.datos || {}).plan_cliente_id || '').trim()) throw e;
+        memGuardar('caso:' + c.caso_id, k); ponerCaso(c.caso_id, k); pintar();
+        aviso('El plan sí llegó a la App Plan, pero no llegó la respuesta. Usa "Reenviar acceso" para enviarle al cliente una contraseña nueva.');
+        return;
+      }
       d.plan_cliente_id = j.cliente_id; d.plan_enviado = j.fecha; c.etapa = j.etapa; if (j.url) plan.url = j.url;
+      if (j.acceso) plan.acceso = j.acceso;
       trasDecidir(c, j.etapa);
-      if (j.clave) {
-        var msg = 'Hola, ya está listo tu plan de marketing en la plataforma de Mercadeando.\n' + (j.url ? 'Ingresa aquí: ' + j.url + '\n' : '') + 'Usuario: ' + j.usuario + '\nContraseña temporal: ' + j.clave + '\nAl entrar puedes cambiarla.';
-        $('#resultado-plan').innerHTML = '<div class="nota"><strong>Acceso creado.</strong> Usuario: <code>' + esc(j.usuario) + '</code> · Contraseña temporal: <code>' + esc(j.clave) + '</code><br>Anótala o envíala ahora: no se vuelve a mostrar.</div>' +
-          '<div class="fila"><button class="btn btn-borde btn-chico" data-copiar="' + esc(msg) + '">Copiar mensaje para el cliente</button></div>';
-        document.querySelectorAll('#resultado-plan [data-copiar]').forEach(function (b) { b.onclick = function () { navigator.clipboard && navigator.clipboard.writeText(b.dataset.copiar); aviso('Copiado.'); }; });
-        $('#resultado-plan').scrollIntoView({ block: 'center' });
-      } else aviso('Plan actualizado en la App Plan (' + j.estrategias + ' estrategias).');
+      if (j.clave) mostrarAcceso('#resultado-plan', j);
+      else aviso('Plan actualizado en la App Plan (' + j.estrategias + ' estrategias).');
     });
   };
+  var br = $('#btn-reenviar-acceso');
+  if (br) br.onclick = function () {
+    var f = $('#acceso-plan'), v = function (n) { var x = f.querySelector('[name="' + n + '"]'); return x ? x.value.trim() : ''; };
+    var nuevo = !!f.querySelector('[name="usuario"]');
+    if (nuevo && !v('usuario')) { aviso('Escribe el usuario del cliente.'); return; }
+    if (!v('correo') && !confirm('No hay correo del cliente: la contraseña solo se mostrará aquí. ¿Seguir?')) return;
+    hacer(br, async function () {
+      var j = await api('reenviarAcceso', { caso_id: c.caso_id, usuario: v('usuario'), nombre: v('nombre'), correo: v('correo'), consultor_correo: v('consultor_correo') });
+      plan.acceso = { usuario: j.usuario, correo: v('correo') || (plan.acceso || {}).correo || '', consultor_correo: v('consultor_correo') || (plan.acceso || {}).consultor_correo || '' };
+      memGuardar('caso:' + c.caso_id, S.caso);
+      mostrarAcceso('#resultado-acceso', j);
+    });
+  };
+}
+function mostrarAcceso(sel, j) {
+  var msg = 'Hola, ya está listo tu plan de marketing en la plataforma de Mercadeando.\n' + (j.url ? 'Ingresa aquí: ' + j.url + '\n' : '') + 'Usuario: ' + j.usuario + '\nContraseña temporal: ' + j.clave + '\nAl entrar puedes cambiarla.';
+  var correo = j.correo_enviado ? '<strong>Acceso enviado por correo</strong> a ' + esc(j.correo_a) + '.'
+    : '<strong>Acceso listo, pero el correo no salió</strong>' + (j.correo_error ? ' (' + esc(j.correo_error) + ')' : '') + '. Envíale estos datos tú mismo.';
+  $(sel).innerHTML = '<div class="nota">' + correo + '<br>Usuario: <code>' + esc(j.usuario) + '</code> · Contraseña temporal: <code>' + esc(j.clave) + '</code><br>No se vuelve a mostrar.</div>' +
+    '<div class="fila"><button class="btn btn-borde btn-chico" data-copiar="' + esc(msg) + '">Copiar mensaje para el cliente</button></div>';
+  document.querySelectorAll(sel + ' [data-copiar]').forEach(function (b) { b.onclick = function () { navigator.clipboard && navigator.clipboard.writeText(b.dataset.copiar); aviso('Copiado.'); }; });
+  $(sel).scrollIntoView({ block: 'center' });
 }
 
 /* ---------- arranque ---------- */
