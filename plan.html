@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Plan de marketing · Mercadeando</title>
+<link rel="icon" href="icono-192.png">
+<style>
+html,body{margin:0;height:100%;background:#001E36;font-family:Montserrat,Arial,sans-serif}
+#marco{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff}
+#barra{position:fixed;left:0;right:0;top:0;height:44px;display:none;align-items:center;gap:6px;padding:0 12px;background:#001E36;z-index:2}
+#barra img{height:22px;margin-right:10px}
+#barra a{color:#B8C2CC;text-decoration:none;font:700 14px Lato,Arial,sans-serif;padding:7px 12px;border-radius:6px}
+#barra a:hover{color:#fff;background:rgba(255,255,255,.08)} #barra a.activa{color:#fff;background:rgba(0,160,223,.25)}
+body.equipo #marco{top:44px;height:calc(100% - 44px)}
+body.equipo #barra{display:flex}
+#aviso{color:#fff;text-align:center;padding:40px 20px;display:none}
+#aviso a{color:#00A0DF}
+</style>
+</head>
+<body>
+<nav id="barra" aria-label="Aplicaciones">
+  <img src="logo-negativo.png" alt="Mercadeando">
+  <a href="panel.html">Scanner Comercial 360</a>
+  <a href="#" class="activa" aria-current="page">Seguimiento del plan de marketing</a>
+  <a href="index.html" id="ir-encuestas">Encuestas</a>
+</nav>
+<div id="aviso">Tu sesión terminó. <a href="index.html">Ingresa de nuevo</a>.</div>
+<script>
+// Muestra la App Plan dentro de esta misma dirección. El pase (t=...) es de un solo uso y vence en 2 minutos;
+// al recargar, la App Plan sigue con la sesión que guardó en esta pestaña. Salir (en la página de inicio) borra todo.
+(function () {
+  var p = null;
+  try { p = JSON.parse(sessionStorage.getItem('plan') || 'null'); } catch (e) {}
+  if (!p || !/^https:\/\/script\.google\.com\//.test(p.url || '')) {
+    if (sessionStorage.getItem('panel')) { location.replace('panel.html'); return; }
+    document.getElementById('aviso').style.display = 'block'; return;
+  }
+  if (sessionStorage.getItem('panel')) document.body.classList.add('equipo');
+  document.getElementById('ir-encuestas').onclick = function () { sessionStorage.setItem('campo', '1'); };
+  var f = document.createElement('iframe');
+  f.id = 'marco'; f.title = 'Plan de marketing'; f.src = p.url;
+  f.setAttribute('allow', 'clipboard-write');
+  document.body.appendChild(f);
+})();
+</script>
+</body>
+</html>
