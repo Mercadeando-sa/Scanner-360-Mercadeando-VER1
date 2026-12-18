@@ -49,6 +49,7 @@ a{color:var(--celeste-texto)}
 /* estructura */
 header{background:var(--azul);color:var(--blanco);padding:14px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 header .quien{font-size:13px;color:var(--plomo)} header .crece{flex:1}
+header .apps{display:flex;flex-wrap:wrap;gap:4px 6px;background:none;padding:0;border:0} header .apps a{color:var(--plomo);text-decoration:none;font-family:var(--titulos);font-weight:700;font-size:14px;padding:8px 12px;border-radius:6px} header .apps a:hover{color:var(--blanco);background:rgba(255,255,255,.08)} header .apps a.activa{color:var(--blanco);background:rgba(0,160,223,.25)}
 header .btn-borde{border-color:var(--plomo);color:var(--blanco)}
 nav{background:var(--profundo);display:flex;gap:4px;padding:0 16px;overflow-x:auto}
 nav button{background:none;border:0;color:var(--plomo);padding:14px 14px;cursor:pointer;font-family:var(--titulos);font-weight:700;font-size:14px;border-bottom:3px solid transparent;white-space:nowrap}
@@ -87,6 +88,7 @@ td{padding:10px 8px;border-bottom:1px solid var(--gris);vertical-align:top}
 .propuesta.aprobada,.propuesta.editada{border-color:var(--ok)} .propuesta.rechazada{opacity:.6}
 .propuesta.guardando{opacity:.55;pointer-events:none}
 .propuesta .texto{white-space:pre-line}
+.beneficio{border-left:4px solid var(--azul);background:#eef5fb;padding:8px 12px;margin:8px 0;border-radius:4px}.beneficio .ben-t{font-weight:700;color:var(--azul)}.beneficio .ben-p{color:#5b6773;font-size:14px;margin-top:2px}.beneficio.falta{border-left-color:#b9770e;background:#fdf6e9;color:#7a5200;font-size:14px}
 .est-titulo{font-family:var(--titulos);font-weight:700;font-size:16px;color:var(--azul)}
 .est-acciones{margin:0;padding-left:20px} .est-acciones li{margin:2px 0}
 .est-datos{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px}
@@ -140,22 +142,21 @@ td.sube{color:#0B57A8;font-weight:600} td.baja{color:var(--error);font-weight:60
 <section id="ingreso" class="oculto">
   <form id="form-ingreso" novalidate>
     <img src="logo-negativo.png" alt="Mercadeando" width="180">
-    <p class="eyebrow">Scanner Comercial 360® · Panel</p>
-    <h1>Ingresa con tu código</h1>
-    <div><label for="codigo">Código</label><input id="codigo" autocapitalize="characters" autocomplete="username" required></div>
-    <div><label for="pin">PIN</label><input id="pin" type="password" inputmode="numeric" autocomplete="current-password" required></div>
-    <p class="error" id="error-ingreso" role="alert"></p>
-    <button class="btn btn-celeste" type="submit" id="btn-ingresar">Ingresar</button>
-    <a href="index.html" style="color:var(--plomo);font-size:13px">Ir a la app de encuestas</a>
+    <p class="error" id="error-ingreso" role="alert">Conectando…</p>
+    <a href="index.html" class="btn btn-celeste" id="btn-ingresar">Ir a la página de inicio</a>
   </form>
 </section>
 
 <div id="app" class="oculto">
   <header>
     <img src="logo-negativo.png" alt="Mercadeando" width="130">
-    <div><div style="font-family:var(--titulos);font-weight:900">Scanner 360 · Panel</div><div class="quien" id="quien"></div></div>
+    <nav class="apps" aria-label="Aplicaciones">
+      <a href="panel.html" class="activa" aria-current="page">Scanner Comercial 360</a>
+      <a href="#" id="ir-seguimiento">Seguimiento del plan de marketing</a>
+      <a href="index.html" id="ir-encuestas">Encuestas</a>
+    </nav>
     <span class="crece"></span>
-    <a class="btn btn-borde btn-chico" href="index.html">App de encuestas</a>
+    <span class="quien" id="quien"></span>
     <button class="btn btn-borde btn-chico" id="btn-recargar">Actualizar</button>
     <button class="btn btn-borde btn-chico" id="btn-salir">Salir</button>
   </header>
@@ -207,24 +208,24 @@ async function hacer(boton, fn) {
 }
 
 /* ---------- ingreso ---------- */
+// Solo se entra desde la página de inicio (index.html), que deja la sesión en esta pestaña
 function credGuardadas() {
-  try {
-    var c = JSON.parse(sessionStorage.getItem('panel') || 'null');
-    if (c) return c;
-    var s = JSON.parse(localStorage.getItem('sesion') || 'null'), k = JSON.parse(localStorage.getItem('k') || '""');
-    if (s && s.activa && k && (s.rol === 'admin' || s.rol === 'consultor')) return { codigo: s.codigo, pin: k };
-  } catch (e) {}
-  return null;
+  try { return JSON.parse(sessionStorage.getItem('panel') || 'null'); } catch (e) { return null; }
 }
-$('#form-ingreso').addEventListener('submit', async function (ev) {
-  ev.preventDefault();
-  CRED = { codigo: $('#codigo').value.trim().toUpperCase(), pin: $('#pin').value.trim() };
-  $('#error-ingreso').textContent = '';
-  var b = $('#btn-ingresar'); b.disabled = true; b.textContent = 'Ingresando…';
-  try { await iniciar(); } catch (e) { $('#error-ingreso').textContent = e.message; }
-  finally { b.disabled = false; b.textContent = 'Ingresar'; }
+$('#btn-salir').addEventListener('click', function () {
+  memBorrar(); sessionStorage.removeItem('panel'); sessionStorage.removeItem('campo'); sessionStorage.removeItem('plan');
+  try { var s = JSON.parse(localStorage.getItem('sesion') || 'null'); if (s) { s.activa = false; localStorage.setItem('sesion', JSON.stringify(s)); } localStorage.setItem('k', '""'); } catch (e) {}
+  CRED = null; location.replace('index.html');
 });
-$('#btn-salir').addEventListener('click', function () { memBorrar(); sessionStorage.removeItem('panel'); CRED = null; location.reload(); });
+$('#ir-encuestas').addEventListener('click', function () { sessionStorage.setItem('campo', '1'); });
+$('#ir-seguimiento').addEventListener('click', function (ev) {
+  ev.preventDefault();
+  hacer(null, async function () {
+    var j = await api('abrirPlan');
+    sessionStorage.setItem('plan', JSON.stringify({ url: j.url, volver: 'panel.html' }));
+    location.href = 'plan.html';
+  });
+});
 $('#btn-recargar').addEventListener('click', function () { hacer(this, async function () { await cargar(); if (S.caso) await abrirCaso(S.caso.caso.caso_id, S.pestana); else pintar(); aviso('Actualizado.'); }); });
 
 async function iniciar(conMemoria) {
@@ -247,7 +248,7 @@ function mostrarApp() {
 }
 function ponerSesion(j) {
   S.yo = j.usuario; S.casos = j.casos; S.usuarios = j.usuarios;
-  $('#quien').textContent = S.yo.nombre + ' · ' + (S.yo.rol === 'admin' ? 'Administrador' : 'Consultor');
+  $('#quien').textContent = S.yo.nombre;
 }
 async function cargar() {
   var j = await api('sesion');
@@ -259,7 +260,7 @@ function pintarNav() {
   var pend = S.casos.reduce(function (a, c) { return a + (c.por_aprobar || 0); }, 0);
   var items = [['casos', S.yo.rol === 'admin' ? 'Tablero' : 'Mis casos']];
   items.push(['empresas', S.yo.rol === 'admin' ? 'Empresas' : 'Registrar empresa']);
-  if (S.yo.rol === 'admin') items.push(['equipo', 'Equipo']);
+  items.push(['equipo', S.yo.rol === 'admin' ? 'Equipo' : 'Encuestadores']);
   items.push(['aprobaciones', 'Aprobaciones' + (pend ? '<span class="num">' + pend + '</span>' : '')]);
   $('#nav').innerHTML = items.map(function (i) {
     return '<button data-v="' + i[0] + '" class="' + (S.vista === i[0] && !S.caso ? 'activa' : '') + '">' + i[1] + '</button>';
@@ -354,11 +355,12 @@ function pintarEmpresas() {
 /* ---------- equipo (admin) ---------- */
 function pintarEquipo() {
   var rol = function (r) { return { admin: 'Administrador', consultor: 'Consultor', encuestador: 'Encuestador' }[r]; };
-  $('#vista').innerHTML = '<h1>Equipo</h1>' +
-    '<form class="caja" id="form-usuario"><h2>Agregar o editar usuario</h2><p class="sec">Si el código ya existe, se actualiza. El PIN vacío no cambia el PIN actual.</p><div class="form">' +
+  var adm = S.yo.rol === 'admin';
+  $('#vista').innerHTML = '<h1>' + (adm ? 'Equipo' : 'Encuestadores') + '</h1>' +
+    '<form class="caja" id="form-usuario"><h2>Agregar o editar ' + (adm ? 'usuario' : 'encuestador') + '</h2><p class="sec">Si el código ya existe, se actualiza. El PIN vacío no cambia el PIN actual.' + (adm ? '' : ' Los consultores y administradores los gestiona el administrador.') + '</p><div class="form">' +
     '<div class="campo"><label>Código *</label><input name="codigo" required placeholder="CON-002" autocapitalize="characters"></div>' +
     '<div class="campo"><label>Nombre</label><input name="nombre"></div>' +
-    '<div class="campo"><label>Rol</label><select name="rol"><option value="encuestador">Encuestador</option><option value="consultor">Consultor</option><option value="admin">Administrador</option></select></div>' +
+    '<div class="campo"><label>Rol</label><select name="rol"><option value="encuestador">Encuestador</option>' + (adm ? '<option value="consultor">Consultor</option><option value="admin">Administrador</option>' : '') + '</select></div>' +
     '<div class="campo"><label>PIN</label><input name="pin" inputmode="numeric" maxlength="8"><small>De 4 a 8 números</small></div>' +
     '<div class="campo"><label>Grupo o zona</label><input name="grupo"></div>' +
     '<div class="campo"><label>Activo</label><select name="activo"><option value="SI">Sí</option><option value="NO">No</option></select></div>' +
@@ -420,10 +422,18 @@ function pintarCaso() {
   var c = S.caso.caso, P = [['ficha', 'Ficha'], ['instrumentos', 'Instrumentos'], ['parcial', 'Informe parcial'], ['aprobaciones', 'Aprobaciones'], ['final', 'Informe final'], ['estudios', 'Estudios complementarios'], ['plan', 'Plan de marketing']];
   $('#vista').innerHTML = '<div><a href="#" id="volver">← Volver</a></div>' +
     '<div class="fila"><div class="crece"><p class="eyebrow">' + esc(c.caso_id) + (S.yo.rol === 'admin' ? ' · ' + esc(nombreUsuario(c.consultor)) : '') + '</p><h1>' + esc(c.razon_social) + '</h1>' +
-    '<div class="etapa" style="margin-top:6px">Etapa: ' + esc(c.etapa) + '</div></div></div>' +
+    '<div class="etapa" style="margin-top:6px">Etapa: ' + esc(c.etapa) + '</div></div><button class="btn btn-peligro btn-chico" id="btn-borrar-caso">Borrar caso</button></div>' +
     '<div class="pestanas">' + P.map(function (p) { return '<button data-p="' + p[0] + '" class="' + (S.pestana === p[0] ? 'activa' : '') + '">' + p[1] + '</button>'; }).join('') + '</div>' +
     '<div id="contenido"></div>';
   $('#volver').onclick = function (e) { e.preventDefault(); S.caso = null; pintar(); };
+  $('#btn-borrar-caso').onclick = function () {
+    var b = this, n = prompt('Se borrará el caso con sus cuestionarios, cuadros y propuestas. No se puede deshacer (los Word en Drive se quedan).\n\nPara confirmar, escribe el nombre de la empresa:\n' + c.razon_social);
+    if (n === null) return;
+    hacer(b, async function () {
+      await api('borrarCaso', { caso_id: c.caso_id, confirmacion: n });
+      memBorrar(); S.caso = null; await cargar(); pintar(); aviso('Caso borrado.');
+    });
+  };
   document.querySelectorAll('[data-p]').forEach(function (b) { b.onclick = function () { S.pestana = b.dataset.p; pintarCaso(); }; });
   ({ ficha: pFicha, instrumentos: pInstrumentos, parcial: pParcial, aprobaciones: pAprobaciones, final: pFinal, estudios: pEstudios, plan: pPlan })[S.pestana]();
 }
@@ -504,6 +514,9 @@ function pInstrumentos() {
     '<table><thead><tr><th>Instrumento</th><th>Estado</th><th>Avance</th><th>Encuestadores</th><th></th></tr></thead><tbody>' +
     c.instrumentos.map(function (i) {
       var asig = i.encuestadores.split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+      var trs = (S.caso.transcripciones || []).filter(function (t) { return String(t.instrumento) === String(i.instrumento); });
+      var subir = i.aplica ? ' <button class="btn btn-borde btn-chico" data-transc="' + esc(i.instrumento) + '">Subir transcripción</button>' : '';
+      if (i.aplica && asig.length) subir += ' <button class="btn btn-borde btn-chico" data-elegir="' + esc(i.instrumento) + '">Preguntas por encuestador</button>';
       var acciones = !i.aplica ? '<button class="btn btn-borde btn-chico" data-aplica="' + i.instrumento + '">Activar</button>' :
         (i.estado === 'cerrado' ? '<button class="btn btn-borde btn-chico" data-estado-i="' + i.instrumento + '" data-v="en curso">Reabrir</button>' :
           '<button class="btn btn-azul btn-chico" data-estado-i="' + i.instrumento + '" data-v="cerrado">Cerrar</button> <button class="btn btn-peligro btn-chico" data-noaplica="' + i.instrumento + '">No aplica</button>');
@@ -512,9 +525,13 @@ function pInstrumentos() {
         '<td>' + (i.aplica ? i.hechas + (i.meta > 1 ? ' de <input type="number" min="1" value="' + i.meta + '" data-meta="' + i.instrumento + '" style="width:64px">' : '') : '') + '</td>' +
         '<td>' + (i.aplica ? '<div class="chips">' + (enc.length ? enc.map(function (u) {
           return '<label class="chip"><input type="checkbox" data-enc="' + i.instrumento + '" value="' + esc(u.codigo) + '"' + (asig.indexOf(u.codigo) >= 0 ? ' checked' : '') + '> ' + esc(u.nombre || u.codigo) + '</label>';
-        }).join('') : '<span class="sec">Sin encuestadores activos</span>') + '</div>' : '') + '</td><td style="white-space:nowrap">' + acciones + '</td></tr>';
+        }).join('') : '<span class="sec">Sin encuestadores activos</span>') + '</div>' : '') + '</td><td style="white-space:nowrap">' + acciones + subir + '</td></tr>' +
+        (trs.length ? '<tr><td colspan="5" class="sec">Transcripciones: ' + trs.map(function (t) { return '<a href="' + esc(t.enlace) + '" target="_blank" rel="noopener">' + esc(String(t.archivo).split(' · ').pop()) + '</a> (' + esc(t.estado) + ')'; }).join(' · ') + '</td></tr>' : '') +
+        '<tr class="oculto" data-hueco-transc="' + esc(i.instrumento) + '"><td colspan="5"></td></tr>' +
+        '<tr class="oculto" data-hueco-preg="' + esc(i.instrumento) + '"><td colspan="5"></td></tr>';
     }).join('') + '</tbody></table>' +
-    '<p class="sec">Tú ves siempre las encuestas de tus casos en la app de campo. Los encuestadores marcados las ven al pulsar Actualizar. Cierra cada instrumento cuando esté completo.</p></div>';
+    '<p class="sec">Tú ves siempre las encuestas de tus casos en la app de campo. Los encuestadores marcados las ven al pulsar Actualizar. Cierra cada instrumento cuando esté completo.</p>' +
+    ((S.caso.transcripciones || []).some(function (t) { return t.estado === 'pendiente'; }) ? '<div class="nota">Hay transcripciones por pasar a las encuestas. Pide a Claude, en el proyecto Scanner Comercial:</div>' + instruccion('Llena las encuestas del caso ' + c.caso_id + ' con las transcripciones') : '') + '</div>';
   var id = c.caso_id, recargar = function (m) { return abrirCaso(id, 'instrumentos').then(function () { aviso(m); }); };
   if ($('#btn-generar')) $('#btn-generar').onclick = function () {
     var b = this; hacer(b, async function () { var j = await api('generarInstrumentos', { caso_id: id }); await cargar(); await recargar('Encuestas generadas: ' + (j.creados.length || 0) + '.' + (j.avisos.length ? ' Ojo: ' + j.avisos.join('; ') : '')); });
@@ -525,6 +542,66 @@ function pInstrumentos() {
     b.onclick = function () {
       var m = prompt('¿Por qué no aplica? (queda como hallazgo o nota del caso)'); if (m === null) return;
       hacer(b, async function () { await api('cambiarInstrumento', { caso_id: id, instrumento: b.dataset.noaplica, aplica: 'NO', motivo: m }); await recargar('Marcado como no aplica.'); });
+    };
+  });
+  document.querySelectorAll('[data-elegir]').forEach(function (b) {
+    b.onclick = function () {
+      var inst = b.dataset.elegir, fila = document.querySelector('[data-hueco-preg="' + inst + '"]'), td = fila.firstChild;
+      if (!fila.classList.contains('oculto')) { fila.classList.add('oculto'); td.innerHTML = ''; return; }
+      var ins = c.instrumentos.filter(function (x) { return x.instrumento === inst; })[0];
+      var asig = ins.encuestadores.split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+      var nom = function (k) { var u = S.usuarios.filter(function (x) { return x.codigo === k; })[0]; return u ? (u.nombre || k) : k; };
+      hacer(b, async function () {
+        var j = await api('preguntasInstrumento', { caso_id: id, instrumento: inst });
+        fila.classList.remove('oculto');
+        var secc = '';
+        td.innerHTML = '<div class="form-re form-est"><p class="sec">Elige qué preguntas hace cada encuestador. Si no marcas ninguna, ve el cuestionario completo. Tú, como consultor, siempre ves todas.</p>' +
+          '<label>Encuestador<select name="enc">' + asig.map(function (k) { return '<option value="' + esc(k) + '">' + esc(nom(k)) + '</option>'; }).join('') + '</select></label>' +
+          '<div class="fila"><button class="btn btn-borde btn-chico" data-todas="1">Marcar todas</button><button class="btn btn-borde btn-chico" data-todas="0">Quitar todas</button><span class="sec" data-cuenta></span></div>' +
+          '<div class="lista-preg" style="max-height:360px;overflow:auto;border:1px solid var(--divisor);border-radius:6px;padding:8px 12px">' +
+          j.preguntas.map(function (q) {
+            var h = q.seccion && q.seccion !== secc ? '<div style="font-weight:700;margin:10px 0 4px">' + esc(secc = q.seccion) + '</div>' : '';
+            return h + '<label style="display:flex;gap:8px;align-items:flex-start;font-weight:400;margin:4px 0"><input type="checkbox" value="' + esc(q.id) + '"> <span><code>' + esc(q.id) + '</code> ' + esc(q.pregunta) + '</span></label>';
+          }).join('') + '</div>' +
+          '<div class="fila"><button class="btn btn-azul btn-chico" data-guardar>Guardar preguntas</button><button class="btn btn-borde btn-chico" data-cerrar>Cerrar</button></div></div>';
+        var cajas = td.querySelectorAll('.lista-preg input'), sel = td.querySelector('[name="enc"]');
+        var contar = function () { var n = td.querySelectorAll('.lista-preg input:checked').length; td.querySelector('[data-cuenta]').textContent = n ? n + ' de ' + cajas.length + ' preguntas' : 'Cuestionario completo'; };
+        var poner = function () { var l = j.asignadas[sel.value] || []; cajas.forEach(function (x) { x.checked = l.indexOf(x.value) >= 0; }); contar(); };
+        sel.onchange = poner; cajas.forEach(function (x) { x.onchange = contar; }); poner();
+        td.querySelectorAll('[data-todas]').forEach(function (t) { t.onclick = function () { cajas.forEach(function (x) { x.checked = t.dataset.todas === '1'; }); contar(); }; });
+        td.querySelector('[data-cerrar]').onclick = function () { fila.classList.add('oculto'); td.innerHTML = ''; };
+        td.querySelector('[data-guardar]').onclick = function () {
+          var g = this, ids = Array.prototype.filter.call(cajas, function (x) { return x.checked; }).map(function (x) { return x.value; });
+          if (ids.length === cajas.length) ids = [];
+          hacer(g, async function () {
+            await api('asignarPreguntas', { caso_id: id, instrumento: inst, encuestador: sel.value, preguntas: ids });
+            if (ids.length) j.asignadas[sel.value] = ids; else delete j.asignadas[sel.value];
+            aviso('Guardado: ' + nom(sel.value) + (ids.length ? ' hará ' + ids.length + ' preguntas.' : ' hará el cuestionario completo.') + ' Lo verá al pulsar Actualizar en la app de encuestas.');
+          });
+        };
+      });
+    };
+  });
+  document.querySelectorAll('[data-transc]').forEach(function (b) {
+    b.onclick = function () {
+      var inst = b.dataset.transc, fila = document.querySelector('[data-hueco-transc="' + inst + '"]'), td = fila.firstChild;
+      if (!fila.classList.contains('oculto')) { fila.classList.add('oculto'); td.innerHTML = ''; return; }
+      fila.classList.remove('oculto');
+      td.innerHTML = '<div class="form-re form-est"><label>Archivo de la transcripción (Word, PDF o texto; máximo 10 MB)<input type="file" name="archivo" accept=".doc,.docx,.pdf,.txt,.rtf,.odt"></label>' +
+        '<label>O pega el texto de la entrevista<textarea name="texto" rows="6"></textarea></label>' +
+        '<div class="fila"><button class="btn btn-azul btn-chico" data-guardar>Subir transcripción</button><button class="btn btn-borde btn-chico" data-cerrar>Cancelar</button></div></div>';
+      td.querySelector('[data-cerrar]').onclick = function () { fila.classList.add('oculto'); td.innerHTML = ''; };
+      td.querySelector('[data-guardar]').onclick = function () {
+        var g = this, f = td.querySelector('[name="archivo"]').files[0], t = td.querySelector('[name="texto"]').value;
+        if (!f && !t.trim()) { aviso('Elige un archivo o pega el texto.'); return; }
+        if (f && f.size > 10 * 1024 * 1024) { aviso('El archivo supera los 10 MB.'); return; }
+        hacer(g, async function () {
+          var datos = { caso_id: id, instrumento: inst, texto: t };
+          if (f) { datos.base64 = await new Promise(function (ok, ko) { var r = new FileReader(); r.onload = function () { ok(String(r.result).split(',')[1]); }; r.onerror = ko; r.readAsDataURL(f); }); datos.nombre = f.name; datos.tipo = f.type || 'application/octet-stream'; }
+          await api('subirTranscripcion', datos);
+          await recargar('Transcripción subida. Pide a Claude que la pase a la encuesta.');
+        });
+      };
     };
   });
   document.querySelectorAll('[data-meta]').forEach(function (inp) { inp.onchange = function () { hacer(inp, async function () { await api('cambiarInstrumento', { caso_id: id, instrumento: inp.dataset.meta, meta: +inp.value }); aviso('Meta guardada.'); }); }; });
@@ -845,7 +922,7 @@ function pEstudios() {
     (pend.length ? '<div class="caja"><h3>Pedidos en espera</h3>' + pend.map(function (s) {
       return '<div class="fila"><span class="crece"><strong>' + esc(s.enfoque) + '</strong>' + (s.nota ? ' · ' + esc(s.nota) : '') + ' <span class="sec">· ' + fecha(s.fecha) + '</span></span><button class="btn btn-borde btn-chico" data-cancelar="' + esc(s.solicitud_id) + '">Cancelar</button></div>';
     }).join('') + '<div class="nota">Pide a Claude en el proyecto Scanner Comercial:</div>' + instruccion('Atiende las solicitudes del caso ' + c.caso_id) + '</div>' : '') +
-    '<div class="caja" id="nuevo-estudio">' + formEnfoque('Pedir un estudio complementario', 'Qué quieres que mire o responda el estudio (opcional)', 'Pedir estudio').replace('<button class="btn btn-borde btn-chico" data-cerrar>Cancelar</button>', '') + '</div>';
+    '<div class="caja" id="nuevo-estudio">' + formEnfoque('Pedir un estudio complementario', '¿Qué quieres que mire o responda el estudio? (opcional)', 'Pedir estudio').replace('<button class="btn btn-borde btn-chico" data-cerrar>Cancelar</button>', '') + '</div>';
   document.querySelectorAll('[data-copiar]').forEach(function (b) { b.onclick = function () { navigator.clipboard && navigator.clipboard.writeText(b.dataset.copiar); aviso('Copiado.'); }; });
   enlazarCancelar(c, function () { pEstudios(); });
   var caja = $('#nuevo-estudio'), b = caja.querySelector('[data-enviar]');
@@ -879,6 +956,7 @@ function tarjetaEstrategia(p) {
     '<span class="sec">Urgencia ' + esc(e.urgencia) + ' · Impacto ' + esc(e.impacto) + ' · Trimestre ' + t + '</span></div>' +
     '<div class="est-titulo">' + esc(e.estrategia) + '</div>' +
     (e.problematica ? '<div><span class="sec">Problemática:</span> ' + esc(e.problematica) + '</div>' : '') +
+    cajaBeneficio(e) +
     '<ol class="est-acciones">' + (e.acciones || []).filter(String).map(function (a) { return '<li>' + esc(a) + '</li>'; }).join('') + '</ol>' +
     '<div class="est-datos"><span><span class="sec">KPI:</span> ' + esc(e.kpi || '—') + '</span><span><span class="sec">Responsable:</span> ' + esc(e.responsable || 'Por asignar') + '</span>' +
     '<span><span class="sec">Presupuesto:</span> ' + (pres ? 'S/ ' + pres.toLocaleString('es-PE') : 'Gestión') + '</span>' +
@@ -890,6 +968,12 @@ function tarjetaEstrategia(p) {
       '<span class="sec">' + esc(p.decidido_por) + ' · ' + fecha(p.fecha) + '</span><button class="btn btn-borde btn-chico" data-d="por aprobar">Deshacer</button>') +
       '<button class="btn btn-borde btn-chico" data-re="1">Volver a analizar</button></div><div class="hueco-re"></div>') + '</div>';
 }
+var BENEFICIOS = ['Incremento de ventas', 'Minimización de riesgos', 'Reducción de costos'];
+function cajaBeneficio(e) {
+  if (!e.beneficio) return '<div class="beneficio falta">Sin beneficio: edita la estrategia o pide a Claude que la vuelva a analizar.</div>';
+  return '<div class="beneficio"><div class="ben-t">' + esc(e.beneficio) + (e.beneficio_tipo ? ': ' + esc(e.beneficio_tipo) : '') + '</div>' +
+    (e.potencial ? '<div class="ben-p">' + esc(e.potencial) + '</div>' : '') + '</div>';
+}
 function formEstrategia(e) {
   var serv = (S.caso.plan && S.caso.plan.servicios) || [], n15 = [['1', '1'], ['2', '2'], ['3', '3'], ['4', '4'], ['5', '5']];
   if (e.servicio && serv.indexOf(e.servicio) < 0) serv = serv.concat([e.servicio]);
@@ -898,6 +982,9 @@ function formEstrategia(e) {
   return '<div class="form-re form-est">' +
     '<label>Componente<input name="componente" value="' + esc(e.componente || '') + '"></label>' +
     campo('estrategia', 'Estrategia', e.estrategia) + campo('problematica', 'Problemática', e.problematica) +
+    '<div class="fila"><label>Beneficio' + sel('beneficio', e.beneficio || '', BENEFICIOS.map(function (b) { return [b, b]; })) + '</label>' +
+    '<label>Tipo (texto libre)<input name="beneficio_tipo" value="' + esc(e.beneficio_tipo || '') + '" placeholder="ej. más ventas a clientes antiguos"></label></div>' +
+    campo('potencial', 'Potencial estimado', e.potencial) +
     '<div class="fila"><label>Urgencia (1 a 5)' + sel('urgencia', String(e.urgencia || ''), n15) + '</label><label>Impacto (1 a 5)' + sel('impacto', String(e.impacto || ''), n15) + '</label>' +
     '<label>Presupuesto S/ (0 = gestión)<input name="presupuesto" type="number" min="0" value="' + esc(e.presupuesto || 0) + '"></label></div>' +
     acc.map(function (a, i) { return '<label>Acción ' + (i + 1) + '<input name="accion" value="' + esc(a) + '"></label>'; }).join('') +
@@ -909,10 +996,11 @@ function formEstrategia(e) {
 function leerFormEstrategia(f) {
   var v = function (n) { var x = f.querySelector('[name="' + n + '"]'); return x ? x.value.trim() : ''; };
   var o = { componente: v('componente'), estrategia: v('estrategia'), problematica: v('problematica'), urgencia: Number(v('urgencia')), impacto: Number(v('impacto')),
-    presupuesto: Number(v('presupuesto')) || 0, kpi: v('kpi'), responsable: v('responsable'), servicio: v('servicio'), consideraciones: v('consideraciones'),
+    presupuesto: Number(v('presupuesto')) || 0, beneficio: v('beneficio'), beneficio_tipo: v('beneficio_tipo'), potencial: v('potencial'), kpi: v('kpi'), responsable: v('responsable'), servicio: v('servicio'), consideraciones: v('consideraciones'),
     acciones: Array.prototype.map.call(f.querySelectorAll('[name="accion"]'), function (x) { return x.value.trim(); }).filter(String) };
   if (!o.estrategia) { aviso('Escribe la estrategia.'); return null; }
   if (!o.urgencia || !o.impacto) { aviso('Elige la urgencia y el impacto.'); return null; }
+  if (!o.beneficio) { aviso('Elige el beneficio de la estrategia.'); return null; }
   if (!o.acciones.length) { aviso('Escribe al menos una acción.'); return null; }
   return o;
 }
@@ -951,13 +1039,16 @@ function pPlan() {
     envio += '<div class="caja" id="acceso-plan"><h3>Acceso del cliente</h3>' +
       (ac.usuario ? '<p>Usuario: <code>' + esc(ac.usuario) + '</code>' + (ac.correo ? ' · correo: ' + esc(ac.correo) : '') + '</p>'
         : '<p class="sec">Este cliente todavía no tiene usuario en la App Plan. Créalo aquí.</p>') +
-      '<p class="sec">Genera una contraseña temporal nueva y se envía por correo al cliente, con copia al consultor. La anterior deja de servir.</p>' +
+      '<p class="sec">El cliente entra en la página de inicio con este código y su PIN. Puedes cambiar el código y escribir un PIN propio; si lo dejas vacío, se genera uno nuevo. El anterior deja de servir.</p>' +
       '<div class="form-re form-est">' +
-      (ac.usuario ? '' : '<label>Usuario del cliente (sin espacios)<input name="usuario" placeholder="ej. hidraulica.andina"></label>' +
+      (ac.usuario ? '<label>Código del cliente (cámbialo si quieres)<input name="nuevo_usuario" value="' + esc(ac.usuario) + '" autocapitalize="none"></label>'
+        : '<label>Código del cliente (sin espacios)<input name="usuario" placeholder="ej. hidraulica.andina" autocapitalize="none"></label>' +
         '<label>Nombre para mostrar<input name="nombre" value="' + esc(d.contacto || c.razon_social) + '"></label>') +
+      '<label>PIN nuevo (opcional, al menos 6 caracteres)<input name="clave" autocomplete="new-password" autocapitalize="none"></label>' +
+      '<label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" name="enviar" checked style="width:auto"> Enviar el acceso por correo al cliente</label>' +
       '<label>Correo del cliente<input name="correo" type="email" value="' + esc(ac.correo || '') + '"></label>' +
       '<label>Correo del consultor (copia; opcional)<input name="consultor_correo" type="email" value="' + esc(ac.consultor_correo || '') + '"></label>' +
-      '<div class="fila"><button class="btn btn-borde btn-chico" id="btn-reenviar-acceso">' + (ac.usuario ? 'Reenviar acceso con contraseña nueva' : 'Crear acceso y enviarlo') + '</button></div></div><div id="resultado-acceso"></div></div>';
+      '<div class="fila"><button class="btn btn-borde btn-chico" id="btn-reenviar-acceso">' + (ac.usuario ? 'Guardar acceso' : 'Crear acceso') + '</button></div></div><div id="resultado-acceso"></div></div>';
   }
   $('#contenido').innerHTML = '<div class="caja">' + cab + (cuerpo || '') + '</div>' + envio;
   document.querySelectorAll('[data-copiar]').forEach(function (b) { b.onclick = function () { navigator.clipboard && navigator.clipboard.writeText(b.dataset.copiar); aviso('Copiado.'); }; });
@@ -1007,9 +1098,11 @@ function pPlan() {
     var f = $('#acceso-plan'), v = function (n) { var x = f.querySelector('[name="' + n + '"]'); return x ? x.value.trim() : ''; };
     var nuevo = !!f.querySelector('[name="usuario"]');
     if (nuevo && !v('usuario')) { aviso('Escribe el usuario del cliente.'); return; }
-    if (!v('correo') && !confirm('No hay correo del cliente: la contraseña solo se mostrará aquí. ¿Seguir?')) return;
+    var enviar = f.querySelector('[name="enviar"]').checked;
+    if (v('clave') && (v('clave').length < 6 || /\s/.test(v('clave')))) { aviso('El PIN debe tener al menos 6 caracteres, sin espacios.'); return; }
+    if (enviar && !v('correo') && !confirm('No hay correo del cliente: el PIN solo se mostrará aquí. ¿Seguir?')) return;
     hacer(br, async function () {
-      var j = await api('reenviarAcceso', { caso_id: c.caso_id, usuario: v('usuario'), nombre: v('nombre'), correo: v('correo'), consultor_correo: v('consultor_correo') });
+      var j = await api('reenviarAcceso', { caso_id: c.caso_id, usuario: v('usuario'), nuevo_usuario: v('nuevo_usuario'), clave: v('clave'), enviar: enviar ? 'si' : 'no', nombre: v('nombre'), correo: v('correo'), consultor_correo: v('consultor_correo') });
       plan.acceso = { usuario: j.usuario, correo: v('correo') || (plan.acceso || {}).correo || '', consultor_correo: v('consultor_correo') || (plan.acceso || {}).consultor_correo || '' };
       memGuardar('caso:' + c.caso_id, S.caso);
       mostrarAcceso('#resultado-acceso', j);
@@ -1017,10 +1110,11 @@ function pPlan() {
   };
 }
 function mostrarAcceso(sel, j) {
-  var msg = 'Hola, ya está listo tu plan de marketing en la plataforma de Mercadeando.\n' + (j.url ? 'Ingresa aquí: ' + j.url + '\n' : '') + 'Usuario: ' + j.usuario + '\nContraseña temporal: ' + j.clave + '\nAl entrar puedes cambiarla.';
+  var msg = 'Hola, ya está listo tu plan de marketing en la plataforma de Mercadeando.\n' + (j.url ? 'Ingresa aquí: ' + j.url + '\n' : '') + 'Código: ' + j.usuario + '\nPIN: ' + j.clave;
   var correo = j.correo_enviado ? '<strong>Acceso enviado por correo</strong> a ' + esc(j.correo_a) + '.'
+    : j.correo_omitido ? '<strong>Acceso guardado</strong> (sin correo). Envíale estos datos tú mismo.'
     : '<strong>Acceso listo, pero el correo no salió</strong>' + (j.correo_error ? ' (' + esc(j.correo_error) + ')' : '') + '. Envíale estos datos tú mismo.';
-  $(sel).innerHTML = '<div class="nota">' + correo + '<br>Usuario: <code>' + esc(j.usuario) + '</code> · Contraseña temporal: <code>' + esc(j.clave) + '</code><br>No se vuelve a mostrar.</div>' +
+  $(sel).innerHTML = '<div class="nota">' + correo + '<br>Código: <code>' + esc(j.usuario) + '</code> · PIN: <code>' + esc(j.clave) + '</code><br>No se vuelve a mostrar.</div>' +
     '<div class="fila"><button class="btn btn-borde btn-chico" data-copiar="' + esc(msg) + '">Copiar mensaje para el cliente</button></div>';
   document.querySelectorAll(sel + ' [data-copiar]').forEach(function (b) { b.onclick = function () { navigator.clipboard && navigator.clipboard.writeText(b.dataset.copiar); aviso('Copiado.'); }; });
   $(sel).scrollIntoView({ block: 'center' });
@@ -1028,14 +1122,10 @@ function mostrarAcceso(sel, j) {
 
 /* ---------- arranque ---------- */
 (async function () {
-  $('#ingreso').classList.remove('oculto');
   CRED = credGuardadas();
-  if (CRED) {
-    $('#codigo').value = CRED.codigo; $('#error-ingreso').textContent = 'Conectando con el servidor…';
-    $('#btn-ingresar').disabled = true;
-    try { await iniciar(true); $('#error-ingreso').textContent = ''; } catch (e) { sessionStorage.removeItem('panel'); $('#error-ingreso').textContent = e.message; }
-    finally { $('#btn-ingresar').disabled = false; }
-  }
+  if (!CRED) { location.replace('index.html'); return; }
+  $('#ingreso').classList.remove('oculto');
+  try { await iniciar(true); } catch (e) { sessionStorage.removeItem('panel'); $('#error-ingreso').textContent = e.message; }
 })();
 </script>
 </body>
