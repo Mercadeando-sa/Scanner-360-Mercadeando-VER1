@@ -17,7 +17,6 @@ body.equipo #marco{top:44px;height:calc(100% - 44px)}
 body.equipo #barra{display:flex}
 #aviso{color:#fff;text-align:center;padding:40px 20px;display:none}
 #aviso a{color:#00A0DF}
-#abrir{position:fixed;right:12px;bottom:12px;z-index:3;display:none;background:#003764;color:#fff;font:600 13px Montserrat,Arial,sans-serif;padding:9px 14px;border-radius:6px;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 </style>
 </head>
 <body>
@@ -27,7 +26,6 @@ body.equipo #barra{display:flex}
   <a href="#" class="activa" aria-current="page">Seguimiento del plan de marketing</a>
   <a href="index.html" id="ir-encuestas">Encuestas</a>
 </nav>
-<a id="abrir" href="#">¿No carga? Ábrelo aquí</a>
 <div id="aviso">Tu sesión terminó. <a href="index.html">Ingresa de nuevo</a>.</div>
 <script>
 // Muestra la App Plan dentro de esta misma dirección. El pase (t=...) es de un solo uso y vence en 2 minutos;
@@ -44,8 +42,6 @@ body.equipo #barra{display:flex}
   var movil = window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 900;
   var pantallaCompleta = function () { sessionStorage.removeItem('plan'); location.replace(p.url); };
   if (movil) { pantallaCompleta(); return; }
-  document.getElementById('abrir').style.display = 'block';
-  document.getElementById('abrir').onclick = function (ev) { ev.preventDefault(); pantallaCompleta(); };
   if (sessionStorage.getItem('panel')) document.body.classList.add('equipo');
   document.getElementById('ir-encuestas').onclick = function () { sessionStorage.setItem('campo', '1'); };
   var f = document.createElement('iframe');
