@@ -212,20 +212,18 @@ select.entrada{appearance:auto;background:var(--blanco)}
     <path d="M-20 200 C 120 380, 260 120, 410 300"/><path d="M-20 225 C 130 360, 270 140, 410 320"/><path d="M-20 250 C 140 340, 280 160, 410 340"/><path d="M-20 275 C 150 320, 290 180, 410 360"/></g></svg>
   <img class="logo" src="logo-negativo.png" alt="" data-alt-cliente width="200">
   <div style="margin-top:56px">
-    <p class="eyebrow">Scanner Comercial 360®</p>
     <h1 style="font-size:32px;margin-top:8px">Ingresa con tu código</h1>
     <div class="subrayado"></div>
   </div>
   <form id="form-ingreso" style="margin-top:36px;display:flex;flex-direction:column;gap:18px" novalidate>
     <div class="campo"><label for="codigo">Código</label>
-      <input id="codigo" autocomplete="username" autocapitalize="characters" spellcheck="false" required></div>
+      <input id="codigo" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>
     <div class="campo"><label for="pin">PIN</label>
-      <input id="pin" type="password" inputmode="numeric" autocomplete="current-password" required></div>
+      <input id="pin" type="password" autocomplete="current-password" required></div>
     <p class="aviso-error" id="error-ingreso" role="alert"></p>
     <button class="btn btn-celeste" id="btn-ingresar" type="submit">Ingresar</button>
   </form>
   <div class="crece"></div>
-  <p style="margin:24px 0 0;font-size:12px;line-height:1.5;color:var(--plomo)">Scanner 360 · versión 2 (base 9). Funciona sin internet. Tus encuestas se guardan en el celular y se envían solas cuando vuelve la señal.</p>
 </section>
 
 <!-- 2. Mis encuestas -->
@@ -251,9 +249,8 @@ select.entrada{appearance:auto;background:var(--blanco)}
     <div id="sin-terminar" style="display:flex;flex-direction:column;gap:12px"></div>
     <p class="eyebrow">Asignadas a ti</p>
     <div id="tarjetas" style="display:flex;flex-direction:column;gap:12px"></div>
-    <a class="btn btn-azul" id="btn-panel" href="panel.html" style="display:none">Abrir panel de casos</a>
+    <a class="btn btn-azul" id="btn-panel" href="panel.html" style="display:none">Volver al Scanner Comercial 360</a>
     <button class="btn btn-texto" id="btn-historial" style="color:var(--celeste-texto)">Ver encuestas hechas en este equipo</button>
-    <p class="version">Scanner 360 · versión 2 (base kit 9)</p>
   </div>
 </section>
 
@@ -442,7 +439,7 @@ function ver(id) {
 /* ---------- ingreso ---------- */
 $('#form-ingreso').addEventListener('submit', async function (ev) {
   ev.preventDefault();
-  var codigo = $('#codigo').value.trim().toUpperCase(), pin = $('#pin').value.trim();
+  var escrito = $('#codigo').value.trim(), codigo = escrito.toUpperCase(), pin = $('#pin').value.trim();
   var err = $('#error-ingreso'); err.textContent = '';
   if (!codigo || !pin) { err.textContent = 'Escribe tu código y tu PIN.'; return; }
   var btn = $('#btn-ingresar'); btn.disabled = true; btn.textContent = 'Ingresando…';
@@ -450,17 +447,34 @@ $('#form-ingreso').addEventListener('submit', async function (ev) {
   try {
     if (!API) throw { msg: 'Falta configurar la dirección del servidor (config.js).' };
     var j = await (await pedir(API + '?action=login&codigo=' + encodeURIComponent(codigo) + '&pin=' + encodeURIComponent(pin))).json();
+    if (!j.ok && j.sin_usuario) {
+      // No es del equipo: se prueba como cliente y se abre su plan de marketing
+      var c = await (await pedir(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ tipo: 'cliente', usuario: escrito, clave: pin }) }, 45000)).json();
+      if (!c.ok) throw { msg: c.error || 'No se pudo ingresar.' };
+      $('#pin').value = '';
+      sessionStorage.setItem('plan', JSON.stringify({ url: c.url, nombre: c.nombre || '' }));
+      location.href = 'plan.html';
+      return;
+    }
     if (!j.ok) throw { msg: j.error || 'No se pudo ingresar.' };
     var previaF = almacen.get('sesion', null);
     var fichaLocal = previaF && previaF.codigo === j.codigo && previaF.fichaPendiente ? previaF.ficha : null;
     sesion = { codigo: j.codigo, nombre: j.nombre, rol: j.rol || 'encuestador', encuestas: j.encuestas, ficha: fichaLocal || j.ficha || {}, fichaPendiente: !!fichaLocal, huella: h, actualizado: Date.now(), activa: true };
     almacen.set('sesion', sesion); almacen.set('k', pin);
     $('#pin').value = '';
+    sessionStorage.setItem('campo', '1');
+    if (sesion.rol === 'admin' || sesion.rol === 'consultor') {
+      // Consultor y administrador entran al Scanner Comercial 360 (panel); las encuestas quedan a un clic
+      sessionStorage.setItem('panel', JSON.stringify({ codigo: j.codigo, pin: pin }));
+      location.href = 'panel.html';
+      return;
+    }
     entrar(); sincronizar();
   } catch (e) {
     var previa = almacen.get('sesion', null);
     if (!e.msg && previa && previa.codigo === codigo && previa.huella === h) {
       sesion = previa; sesion.activa = true; almacen.set('sesion', sesion); almacen.set('k', pin);
+      sessionStorage.setItem('campo', '1');
       $('#pin').value = ''; entrar(); aviso('Sin conexión: usando las encuestas guardadas.');
     } else {
       err.textContent = e.msg || 'Sin conexión. La primera vez necesitas internet para ingresar.';
@@ -471,6 +485,7 @@ $('#form-ingreso').addEventListener('submit', async function (ev) {
 $('#btn-salir').addEventListener('click', function () {
   if (sesion) { sesion.activa = false; almacen.set('sesion', sesion); }
   almacen.set('k', '');
+  sessionStorage.removeItem('campo'); sessionStorage.removeItem('panel'); sessionStorage.removeItem('plan');
   $('#codigo').value = sesion ? sesion.codigo : '';
   ver('ingreso');
 });
@@ -1096,8 +1111,8 @@ setInterval(sincronizar, 60000);
 
 /* ---------- arranque ---------- */
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
-if (sesion && sesion.activa) { entrar(); sincronizar(); }
-else { if (sesion) $('#codigo').value = sesion.codigo; ver('ingreso'); }
+if (sesion && sesion.activa && sessionStorage.getItem('campo')) { entrar(); sincronizar(); }
+else { ver('ingreso'); }
 })();
 </script>
 </body>
