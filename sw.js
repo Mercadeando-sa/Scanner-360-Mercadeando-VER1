@@ -1,6 +1,6 @@
 // Guarda la app en el celular para que abra sin internet.
-var VERSION = 'scanner360-v2-9';
-var ARCHIVOS = ['./', 'index.html', 'panel.html', 'config.js', 'manifest.json', 'manifest-panel.json', 'logo-negativo.png', 'icono-192.png', 'icono-512.png'];
+var VERSION = 'scanner360-v3-0';
+var ARCHIVOS = ['./', 'index.html', 'panel.html', 'plan.html', 'config.js', 'manifest.json', 'manifest-panel.json', 'logo-negativo.png', 'icono-192.png', 'icono-512.png'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(ARCHIVOS); }).then(function () { return self.skipWaiting(); }));
