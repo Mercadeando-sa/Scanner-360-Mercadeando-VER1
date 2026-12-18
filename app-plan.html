@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<base target="_top">
+<meta name="robots" content="noindex">
+<title>Plan de marketing · Mercadeando</title>
+<link rel="icon" href="icono-192.png">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Montserrat:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --azul:#003764;--celeste:#00A0DF;--celeste-texto:#006E9A;--profundo:#00162B;--oscuro:#051C2C;
+  --gris:#EDECEA;--plomo:#D8D8D8;--divisor:#C9C8C4;--linea:#1E3A55;--texto:#2C3B46;--sec:#5A6B7A;
+  --rojo:#A61B1B;--rojo-bg:#FDECEC;--celeste-bg:#E5F3FA;--suave:#FAFAF9;
+  --t1:#C62828;--t2:#F2B705;--t3:#00A0DF;--t4:#2E7D32;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--gris);color:var(--texto);font-family:Montserrat,"Helvetica Neue",Arial,sans-serif;font-size:14px;line-height:1.5}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--celeste);outline-offset:2px}
+a{color:var(--celeste-texto)}
+h1,h2,h3{font-family:Lato,Arial,sans-serif;margin:0}
+.lato{font-family:Lato,Arial,sans-serif}
+.eyebrow{font-family:Lato,Arial,sans-serif;font-weight:700;font-size:11px;letter-spacing:.1em;color:var(--celeste-texto);text-transform:uppercase}
+.eyebrow.claro{color:var(--celeste)}
+.sec{color:var(--sec)}
+.small{font-size:12px}
+.wrap{max-width:1200px;margin:0 auto;padding:16px;display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.wrap.ancho{max-width:1440px}
+.col-aside{flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:12px}
+.col-main{flex:999 1 520px;min-width:0;display:flex;flex-direction:column;gap:12px}
+.card{background:#fff;border:1px solid var(--divisor)}
+.btn{min-height:44px;padding:0 16px;border-radius:4px;font-weight:600;font-size:13px;border:1px solid var(--azul);background:var(--azul);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.sec2{background:#fff;color:var(--azul)}
+.btn.celeste{background:var(--celeste);border-color:var(--celeste);color:var(--profundo);font-weight:700}
+.btn.ghost{background:transparent;border-color:var(--linea);color:#fff}
+.btn.chico{min-height:40px;padding:0 12px;font-size:12px}
+.btn[disabled]{opacity:.6;cursor:wait}
+.chip{display:inline-block;font-family:Lato,Arial,sans-serif;font-weight:700;font-size:11px;padding:2px 8px;border-radius:4px;white-space:nowrap}
+.chip.completada{background:var(--azul);color:#fff}
+.chip.atrasada{background:var(--rojo-bg);color:var(--rojo);border:1px solid var(--rojo)}
+.chip.curso{background:var(--celeste-bg);color:var(--celeste-texto)}
+.chip.pendiente{background:var(--gris);color:var(--sec)}
+.chip.oscuro{background:var(--profundo);color:var(--celeste)}
+.chip.nueva{background:var(--celeste);color:var(--profundo)}
+.acc-head{width:100%;min-height:52px;padding:12px 16px;background:transparent;border:0;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left}
+.chev{flex:none;align-self:center;transition:transform .15s}
+.abierto>.acc-head .chev,.abierto>button>.chev,.chev.on{transform:rotate(180deg)}
+.barra{height:8px;background:var(--gris);position:relative}
+.barra>span{display:block;height:100%;background:var(--azul)}
+.barra.osc{background:var(--linea)}
+.barra .marca{position:absolute;top:-4px;width:2px;height:calc(100% + 8px);background:var(--azul)}
+.campo{display:flex;flex-direction:column;gap:6px}
+.campo label{font-size:12px;color:var(--sec);font-weight:600}
+.campo input,.campo select,.campo textarea{min-height:44px;padding:8px 12px;border:1px solid var(--divisor);border-radius:4px;background:#fff}
+.campo textarea{resize:vertical;border-radius:0}
+.lista>*+*{border-top:1px solid var(--gris)}
+header.top{background:var(--profundo);color:#fff;position:relative;z-index:5}
+header.top .in{max-width:1440px;margin:0 auto;padding:8px 16px;min-height:64px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
+.logo{display:block;height:auto}
+.menu{position:absolute;right:0;top:52px;width:250px;background:#fff;border:1px solid var(--divisor);box-shadow:0 8px 24px rgba(0,22,43,.18);display:flex;flex-direction:column;z-index:10}
+.menu button{text-align:left;padding:12px 16px;background:transparent;border:0;border-bottom:1px solid var(--gris);color:var(--azul);font-size:14px}
+.menu button:last-child{border-bottom:0;color:var(--rojo)}
+.overlay{position:fixed;inset:0;z-index:50;background:rgba(0,22,43,.6);display:flex;align-items:center;justify-content:center;padding:16px}
+.dialog{width:100%;max-width:480px;max-height:100%;overflow-y:auto;background:#fff;padding:20px;display:flex;flex-direction:column;gap:14px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:60;background:var(--profundo);color:#fff;padding:12px 18px;font-size:14px;max-width:calc(100% - 32px);box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.toast.error{background:var(--rojo)}
+.cargando{padding:60px 16px;text-align:center;color:var(--sec)}
+.spinner{width:28px;height:28px;border:3px solid var(--divisor);border-top-color:var(--azul);border-radius:50%;animation:g 1s linear infinite;margin:0 auto 12px}
+@keyframes g{to{transform:rotate(360deg)}}
+.meses{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;max-width:480px}
+.meses div{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;color:var(--sec)}
+.meses i{display:block;width:100%;height:12px;background:#E3E2DF}
+.meses .hoy{color:var(--azul);font-weight:700}
+.meses .hoy i{outline:2px solid var(--azul);outline-offset:1px}
+.caja{flex:none;width:22px;height:22px;border:2px solid var(--sec);border-radius:4px;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.caja.on{background:var(--azul);border-color:var(--azul)}
+.tabs{display:flex;overflow-x:auto;border-bottom:2px solid var(--divisor)}
+.tabs button{flex:none;min-height:48px;padding:0 16px;margin-bottom:-2px;background:transparent;border:0;border-bottom:3px solid transparent;color:var(--sec);font-weight:600;font-size:14px;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.tabs button.on{border-bottom-color:var(--celeste);color:var(--azul);font-weight:700}
+.badge{font-family:Lato,Arial,sans-serif;font-weight:700;font-size:11px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--azul);color:#fff;display:inline-flex;align-items:center;justify-content:center}
+.badge.cel{background:var(--celeste);color:var(--profundo)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1px;background:var(--divisor);border:1px solid var(--divisor)}
+.kpis>div{background:#fff;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.kpis .num{font-family:Lato,Arial,sans-serif;font-weight:900;font-size:26px;line-height:1;color:var(--azul)}
+.kpis .num small{font-size:14px;color:var(--sec);font-weight:700}
+.filtros{display:flex;gap:8px;overflow-x:auto;padding:12px 16px}
+.filtros button{flex:none;min-height:40px;padding:0 12px;border-radius:4px;font-size:13px;font-weight:600;white-space:nowrap;background:#fff;color:var(--azul);border:1px solid var(--divisor)}
+.filtros button.on{background:var(--azul);color:#fff;border-color:var(--azul)}
+.tabla{overflow-x:auto}
+.tabla .grid{display:grid;grid-template-columns:40px minmax(240px,1fr) 150px 90px 312px 56px 100px 32px;align-items:center}
+.tabla .cab{background:var(--azul);color:#fff;font-family:Lato,Arial,sans-serif;font-weight:700;font-size:11px;letter-spacing:.06em}
+.tabla .cab>*{padding:10px 8px}
+.tabla .fila{width:100%;border:0;padding:0;text-align:left;font-size:13px;background:#fff}
+.tabla .fila>*{padding:10px 8px}
+.celdas{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;padding:0 4px !important}
+.celdas i{display:block;height:22px;background:#F1F0EE}
+.clamp2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.clamp1{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.fila-item{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:14px 16px}
+.icono{flex:none;width:40px;height:40px;display:flex;align-items:center;justify-content:center}
+@media (max-width:900px){.solo-ancho{display:none !important}}
+@media (min-width:901px){.solo-angosto{display:none !important}}
+</style>
+</head>
+<body>
+<div id="app"><div class="cargando"><div class="spinner"></div>Cargando…</div></div>
+<div id="capa"></div>
+<div id="aviso"></div>
+<script>
+var LOGO = 'data:image/png;base64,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';
+var TRI = {1:{l:'T1',c:'var(--t1)',p:'9–10',nom:'Prioridad máxima'},2:{l:'T2',c:'var(--t2)',p:'7–8',nom:'Prioridad alta'},3:{l:'T3',c:'var(--t3)',p:'5–6',nom:'Prioridad media'},4:{l:'T4',c:'var(--t4)',p:'2–4',nom:'Prioridad baja'}};
+var ESTADO = {completada:'Completada',atrasada:'Atrasada',curso:'En curso',pendiente:'Por iniciar'};
+var MOTIVOS = [
+  {id:'duda',l:'Tengo una duda',d:'Sobre cómo aplicar la estrategia o qué evidencia subir.'},
+  {id:'ayuda',l:'Necesito ayuda para avanzar',d:'Algo me está frenando y quiero conversarlo.'},
+  {id:'propuesta',l:'Quiero que Mercadeando lo haga',d:'Propuesta de alguno de sus servicios.'}
+];
+var S = {token:null,user:null,plan:null,panel:null,clientes:[],sel:null,preview:false,
+  ui:{menu:false,agrupar:'trimestre',mostrar:'todas',grupos:{},abiertas:{},secc:{},paneles:{prio:true},
+      tab:'resumen',filtro:'todas',servicio:'todos',adm:{cli:(window.innerWidth||1000)>900,tri:true,'op-ya':true,'op-prox':true}}};
+
+/* ---------- utilidades ---------- */
+function h(s){return String(s===null||s===undefined?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function soles(n){return 'S/ '+Number(n||0).toLocaleString('es-PE');}
+function pct(n){return Math.max(0,Math.min(100,n))+'%';}
+function chev(on,col){return '<svg class="chev'+(on?' on':'')+'" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="'+(col||'#003764')+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';}
+var IC = {
+  check:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>',
+  clip:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg>',
+  up:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>',
+  chat:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+  tel:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#A61B1B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>',
+  graf:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00A0DF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-6"/></svg>',
+  cal:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#003764" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+  x:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',
+  cam:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>',
+  warn:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F2B705" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>'
+};
+function guardarToken(t){try{localStorage.removeItem('appPlanToken');if(t){sessionStorage.setItem('appPlanToken',t);}else{sessionStorage.removeItem('appPlanToken');}}catch(e){}}
+function leerToken(){try{return sessionStorage.getItem('appPlanToken');}catch(e){return null;}}
+// Esta pantalla vive en la página de Mercadeando (GitHub) y pide los datos a la App Plan de Google.
+// Si se abre directo desde Google (script.google.com), sigue usando google.script.run como antes.
+var API_URL='https://script.google.com/macros/s/AKfycbxiQPrhza8c9ph1HUJ1BZEnWY1Juvd_nf-XsuWwxVuSfA7Z5n1UEFrYRHJcGsu5GDqiwg/exec';
+function api(fn){
+  var args=Array.prototype.slice.call(arguments,1);
+  return new Promise(function(res,rej){
+    var fallo=function(err){
+      var msg=(err&&err.message)||String(err);
+      if(msg.indexOf('SESION:')>=0){S.token=null;S.user=null;guardarToken(null);render();avisar(msg.replace(/^.*SESION:\s*/,''),true);}
+      rej(new Error(msg.replace(/^Error:\s*/,'').replace(/^.*SESION:\s*/,'')));
+    };
+    if(!(window.google&&google.script&&google.script.run)){
+      fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,args:args})})
+        .then(function(r){return r.json();})
+        .then(function(j){if(j&&j.ok){res(j.data);}else{fallo(new Error((j&&j.error)||'No hubo respuesta. Inténtalo de nuevo.'));}},
+              function(){fallo(new Error('No hay conexión. Revisa tu internet e inténtalo de nuevo.'));});
+      return;
+    }
+    var r=google.script.run.withSuccessHandler(res).withFailureHandler(fallo);
+    r[fn].apply(r,args);
+  });
+}
+var avisoT=null;
+function avisar(t,err){var a=document.getElementById('aviso');a.innerHTML='<div class="toast'+(err?' error':'')+'" role="status">'+h(t)+'</div>';clearTimeout(avisoT);avisoT=setTimeout(function(){a.innerHTML='';},4500);}
+function capa(html){document.getElementById('capa').innerHTML=html?'<div class="overlay" data-a="fondoCapa">'+html+'</div>':'';}
+function cargando(){document.getElementById('app').innerHTML='<div class="cargando"><div class="spinner"></div>Cargando…</div>';}
+function leerArchivo(file){return new Promise(function(res,rej){var fr=new FileReader();fr.onload=function(){res(String(fr.result).split(',')[1]);};fr.onerror=rej;fr.readAsDataURL(file);});}
+
+/* ---------- arranque ---------- */
+function iniciar(){
+  // Entrada desde la página del Scanner con un pase de un solo uso (?t=)
+  if(!(window.google&&google.script)&&!S.paseVisto){
+    S.paseVisto=true;
+    var pase=new URLSearchParams(location.search).get('t')||'';
+    if(pase){
+      try{history.replaceState(null,'',location.pathname);}catch(e){}
+      cargando();
+      api('loginTicket',pase).then(function(r){S.token=r.token;S.user=r.usuario;guardarToken(r.token);return cargarDatos();}).catch(function(e){if(leerToken()){iniciar();return;}render();avisar(e.message,true);});
+      return;
+    }
+  }
+  if(window.google&&google.script&&google.script.url&&!S.paseVisto){
+    S.paseVisto=true;
+    google.script.url.getLocation(function(loc){
+      var p=(loc&&loc.parameter&&loc.parameter.t)||'';
+      if(!p){iniciar();return;}
+      cargando();
+      api('loginTicket',p).then(function(r){S.token=r.token;S.user=r.usuario;guardarToken(r.token);return cargarDatos();}).catch(function(e){if(leerToken()){iniciar();return;}render();avisar(e.message,true);});
+    });
+    return;
+  }
+  var t=leerToken();
+  if(!t){render();return;}
+  S.token=t;
+  api('sesion',t).then(function(r){S.user=r.usuario;return cargarDatos();}).catch(function(){S.token=null;guardarToken(null);render();});
+}
+function cargarDatos(){
+  cargando();
+  if(esAdm()){
+    if(S.user.rol==='general'){api('listarAdmins',S.token).then(function(a){S.admins=a;if(S.ui.equipo){render();}}).catch(function(){});}
+    return api('listarClientes',S.token).then(function(cs){
+      S.clientes=cs;
+      if(!S.sel&&cs.length){S.sel=cs[0].cliente_id;}
+      return S.sel?api('obtenerPanel',S.token,S.sel).then(function(p){S.panel=p;}):null;
+    }).then(render).catch(function(e){render();avisar(e.message,true);});
+  }
+  return api('obtenerPlan',S.token).then(function(p){S.plan=p;render();}).catch(function(e){S.plan=null;render();avisar(e.message,true);});
+}
+function esAdm(){return !!S.user&&(S.user.rol==='admin'||S.user.rol==='general');}
+function render(){
+  var app=document.getElementById('app');
+  if(!S.user){app.innerHTML=vistaLogin();return;}
+  if(esAdm()){app.innerHTML=S.preview&&S.panel?vistaCliente(S.panel,true):vistaAdmin();return;}
+  app.innerHTML=S.plan?vistaCliente(S.plan,false):'<div class="cargando">No pudimos cargar tu plan. Escríbele a tu consultor.</div>';
+}
+
+/* ---------- login ---------- */
+function vistaLogin(){
+  return '<div style="min-height:100vh;background:var(--profundo);color:#fff;display:flex;align-items:center;justify-content:center;padding:40px 20px">'+
+  '<form id="fLogin" style="width:100%;max-width:420px;display:flex;flex-direction:column;gap:32px" autocomplete="on">'+
+  '<img class="logo" src="'+LOGO+'" alt="Mercadeando, Crecimiento estratégico" style="width:250px;max-width:80%">'+
+  '<div style="display:flex;flex-direction:column;gap:10px"><span class="eyebrow claro">Plan de marketing estratégico</span>'+
+  '<h1 style="font-weight:900;font-size:30px;line-height:1.15">Lo que se implementa se mide y se mejora</h1><div style="width:48px;height:4px;background:var(--celeste)"></div>'+
+  '<p style="margin:0;color:var(--plomo)">Ingresa con el usuario y la contraseña que te entregó Mercadeando.</p></div>'+
+  '<div style="display:flex;flex-direction:column;gap:16px">'+
+  '<div class="campo"><label for="lu" style="color:#fff">Usuario</label><input id="lu" name="username" autocomplete="username" required style="background:var(--oscuro);border-color:var(--linea);color:#fff;border-radius:0"></div>'+
+  '<div class="campo"><label for="lc" style="color:#fff">Contraseña</label><input id="lc" name="password" type="password" autocomplete="current-password" required style="background:var(--oscuro);border-color:var(--linea);color:#fff;border-radius:0"></div>'+
+  '<button class="btn celeste" id="bLogin" type="submit" style="height:48px;font-size:15px">Ingresar</button>'+
+  '<span class="small" style="color:var(--plomo);text-align:center">¿Olvidaste tu contraseña? Escríbele a tu consultor de Mercadeando.</span></div></form></div>';
+}
+document.addEventListener('submit',function(ev){
+  if(ev.target.id!=='fLogin'){return;}
+  ev.preventDefault();
+  var b=document.getElementById('bLogin');b.disabled=true;b.textContent='Ingresando…';
+  api('login',document.getElementById('lu').value,document.getElementById('lc').value).then(function(r){
+    S.token=r.token;S.user=r.usuario;guardarToken(r.token);return cargarDatos();
+  }).catch(function(e){b.disabled=false;b.textContent='Ingresar';avisar(e.message,true);});
+});
+
+/* ---------- vista del cliente ---------- */
+function grupoDeEstrategias(plan){
+  var ui=S.ui, es=plan.estrategias, ag=ui.agrupar;
+  var clave=function(e){return ag==='trimestre'?String(e.t):(ag==='componente'?e.componente:e.responsable);};
+  var orden=[],por={};
+  es.slice().sort(function(a,b){return ag==='trimestre'?(b.pond-a.pond||a.n-b.n):a.n-b.n;}).forEach(function(e){var k=clave(e);if(!por[k]){por[k]=[];orden.push(k);}por[k].push(e);});
+  if(ag==='trimestre'){orden.sort();}
+  var primera=null;orden.forEach(function(k){if(primera===null&&por[k].some(function(e){return e.estadoKey==='atrasada';})){primera=k;}});
+  var k0=plan.resumen.mesIndice;
+  return orden.map(function(k){
+    var todos=por[k],items=todos.filter(function(e){return ui.mostrar==='todas'||e.estadoKey===ui.mostrar;});
+    var d=0,tt=0,atr=0;todos.forEach(function(e){d+=e.done;tt+=e.totalAcc;if(e.estadoKey==='atrasada'){atr++;}});
+    var gk=ag+':'+k,def=ui.mostrar!=='todas'||k===primera;
+    var open=gk in ui.grupos?ui.grupos[gk]:def;
+    var tri=ag==='trimestre'?TRI[k]:null,ini=(Number(k)-1)*3;
+    return {k:gk,items:items,count:todos.length,pct:tt?Math.round(d/tt*100):0,atr:atr,open:open,
+      titulo:tri?tri.l+' · '+plan.meses[ini].corto+' – '+plan.meses[ini+2].corto:k,
+      sub:tri?tri.nom+' (ponderado '+tri.p+') · '+(k0>ini+2?'cerrado':(k0>=ini?'en curso':'próximo')):'',
+      color:tri?tri.c:'var(--azul)'};
+  }).filter(function(g){return g.items.length;});
+}
+function vistaCliente(plan,preview){
+  var r=plan.resumen,ui=S.ui,es=plan.estrategias;
+  var atrasadas=es.filter(function(e){return e.estadoKey==='atrasada';}).sort(function(a,b){return b.pond-a.pond||a.n-b.n;});
+  var cuenta=function(k){return es.filter(function(e){return e.estadoKey===k;}).length;};
+  var inv=es.filter(function(e){return e.presupuesto>0;});
+  var pg=r.total?Math.round(r.nGestion/r.total*100):0;
+  var grupos=grupoDeEstrategias(plan);
+  var algunoAbierto=grupos.some(function(g){return g.open;});
+  var p=ui.paneles;
+  var cab='<header class="top"><div class="in" style="max-width:1200px">'+
+    '<img class="logo" src="'+LOGO+'" alt="Mercadeando" style="width:170px">'+
+    (preview?'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="small" style="color:var(--plomo)">Vista previa como cliente</span><button class="btn ghost chico" data-a="salirPreview">Volver al panel</button></div>':
+    '<div style="position:relative"><button class="btn ghost" data-a="menu" aria-expanded="'+ui.menu+'" aria-haspopup="menu"><span>'+h(plan.cliente.empresa)+'</span>'+chev(ui.menu,'#fff')+'</button>'+
+    (ui.menu?'<div class="menu" role="menu"><button role="menuitem" data-a="consulta" data-n="">Consultar con Mercadeando</button><button role="menuitem" data-a="clave">Cambiar contraseña</button><button role="menuitem" data-a="salir">Cerrar sesión</button></div>':'')+
+    '</div>')+'</div></header>';
+  var aside='<aside class="col-aside">'+
+    '<section style="background:var(--profundo);color:#fff;padding:20px;display:flex;flex-direction:column;gap:14px">'+
+      '<div><span class="eyebrow claro">Tu plan de marketing</span><h1 style="font-weight:900;font-size:26px;line-height:1.15">'+h(plan.cliente.empresa)+'</h1>'+
+      '<span class="small" style="color:var(--plomo)">'+h(r.periodo)+' · mes '+r.mesActual+' de 12</span></div>'+
+      '<div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap"><span class="lato" style="font-weight:900;font-size:40px;line-height:1;color:var(--celeste)">'+r.avanceReal+'%</span><span style="font-size:13px;color:var(--plomo)">de avance · deberías ir en '+r.avanceEsperado+'%</span></div>'+
+      '<div class="barra osc" style="height:10px"><span style="width:'+pct(r.avanceReal)+';background:var(--celeste)"></span><i class="marca" style="left:'+pct(r.avanceEsperado)+';background:#fff"></i></div>'+
+      (plan.proximaLlamada?'<span style="font-size:13px;color:#fff;border-top:1px solid var(--linea);padding-top:12px">Próxima llamada con Mercadeando: <strong>'+h(plan.proximaLlamada)+'</strong></span>':'')+
+      (r.avanceReal<r.avanceEsperado?'<span style="font-size:13px;display:flex;gap:8px">'+IC.warn+'Vas '+(r.avanceEsperado-r.avanceReal)+' puntos por detrás de lo programado.</span>':'')+
+    '</section>'+
+    (plan.diagnostico&&plan.diagnostico.length?panelPlegable('diag','Tu diagnóstico',plan.diagnostico.length===1?'1 documento del Scanner Comercial 360®':plan.diagnostico.length+' documentos del Scanner Comercial 360®',
+      '<div class="lista">'+plan.diagnostico.map(function(d){
+        return '<button data-a="bajarInforme" data-id="'+h(d.id)+'" style="width:100%;text-align:left;background:#fff;border:0;padding:12px 16px;display:flex;gap:10px;align-items:flex-start">'+
+        '<span style="flex:none;width:4px;align-self:stretch;background:'+(d.tipo==='final'?'var(--azul)':'var(--celeste)')+'"></span><span style="flex:1;min-width:0"><span class="clamp2" style="font-size:13px;font-weight:600;color:var(--azul)">'+h(d.tipo==='final'?d.titulo:d.titulo.replace(/^Estudio complementario\s*·\s*/,''))+'</span>'+
+        '<span class="small sec">'+(d.tipo==='final'?'Informe final':'Estudio complementario')+' · versión '+d.version+(d.fecha?' · '+h(d.fecha):'')+'</span></span>'+
+        '<span class="small" style="flex:none;color:var(--celeste-texto);font-weight:700">Descargar</span></button>';}).join('')+'</div>'):'')+
+    panelPlegable('prio','Acciones prioritarias',atrasadas.length+' estrategias atrasadas · las más urgentes primero',
+      atrasadas.length?'<div class="lista">'+atrasadas.slice(0,5).map(function(e){
+        return '<button data-a="irA" data-n="'+e.n+'" style="width:100%;text-align:left;background:#fff;border:0;padding:12px 16px;display:flex;gap:10px;align-items:flex-start">'+
+        '<span style="flex:none;width:4px;align-self:stretch;background:'+TRI[e.t].c+'"></span><span style="flex:1;min-width:0"><span class="clamp2" style="font-size:13px;font-weight:600;color:var(--azul)">'+h(e.estrategia)+'</span>'+
+        '<span class="small" style="color:var(--rojo)">'+e.done+' de '+e.totalAcc+' acciones · debió cerrarse en '+h(e.cierre)+'</span></span></button>';}).join('')+'</div>':
+      '<div style="padding:14px 16px" class="sec">No tienes estrategias atrasadas. Vas al día.</div>')+
+    panelPlegable('compo','Gestión e inversión',pg+'% gestión · '+(100-pg)+'% inversión · '+soles(r.presupuesto),
+      '<div style="padding:14px 16px;display:flex;flex-direction:column;gap:12px"><div style="display:flex;height:10px"><div style="height:10px;background:var(--azul);width:'+pg+'%"></div><div style="height:10px;background:var(--celeste);flex:1"></div></div>'+
+      '<span style="font-size:13px"><strong style="color:var(--azul)">'+r.nGestion+' de gestión:</strong> se hacen con tu equipo y procesos actuales, sin gasto adicional.</span>'+
+      '<span style="font-size:13px"><strong style="color:var(--azul)">'+r.nInversion+' con inversión:</strong> requieren presupuesto adicional.</span>'+
+      '<div class="lista">'+inv.map(function(e){return '<div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;font-size:12px"><span class="clamp2">N° '+e.n+' · '+h(e.estrategia)+'</span><strong style="flex:none;color:var(--azul)">'+soles(e.presupuesto)+'</strong></div>';}).join('')+'</div></div>')+
+    panelPlegable('revi','Próxima revisión: '+r.proximaRevision,'Mercadeando revisa tu avance cada tres meses',
+      '<div style="padding:14px 16px;display:flex;flex-direction:column;gap:10px;font-size:13px"><span>En cada corte revisamos las acciones con evidencia. Si algo se quedó atrás, tu consultor te llamará para ver qué lo frenó y cómo destrabarlo.</span>'+
+      '<span class="sec">Cortes: '+r.cortes.map(function(c){return h(c.label);}).join(' · ')+'.</span></div>')+
+  '</aside>';
+  var barra='<div class="card" style="padding:14px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end">'+
+    '<div class="campo" style="flex:1 1 160px"><label for="sAg">Agrupar por</label><select id="sAg" data-c="agrupar">'+
+      [['trimestre','Trimestre (prioridad)'],['componente','Componente'],['responsable','Área responsable']].map(function(o){return '<option value="'+o[0]+'"'+(ui.agrupar===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></div>'+
+    '<div class="campo" style="flex:1 1 160px"><label for="sMo">Mostrar</label><select id="sMo" data-c="mostrar">'+
+      [['todas','Todas ('+r.total+')'],['atrasada','Atrasadas ('+cuenta('atrasada')+')'],['curso','En curso ('+cuenta('curso')+')'],['pendiente','Por iniciar ('+cuenta('pendiente')+')'],['completada','Completadas ('+cuenta('completada')+')']].map(function(o){return '<option value="'+o[0]+'"'+(ui.mostrar===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></div>'+
+    '<button class="btn sec2" data-a="alternarTodo" data-v="'+(algunoAbierto?'0':'1')+'">'+(algunoAbierto?'Contraer todo':'Expandir todo')+'</button></div>';
+  var lista=grupos.length?grupos.map(function(g){
+    return '<section class="card'+(g.open?' abierto':'')+'"><button class="acc-head" style="padding:0 16px 0 0;min-height:60px;align-items:stretch;gap:14px" data-a="grupo" data-k="'+h(g.k)+'" data-v="'+(g.open?'0':'1')+'" aria-expanded="'+g.open+'">'+
+      '<span style="flex:none;width:6px;background:'+g.color+'"></span><span style="flex:1;min-width:0;padding:12px 0;display:flex;flex-direction:column;gap:6px">'+
+      '<span style="display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px"><span class="lato" style="font-weight:700;font-size:17px;color:var(--azul)">'+h(g.titulo)+'</span><span class="small sec">'+h(g.sub)+'</span></span>'+
+      '<span style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="barra" style="flex:1;max-width:220px;height:6px;min-width:80px"><span style="width:'+g.pct+'%"></span></span><span class="small sec">'+g.count+' estrategias · '+g.pct+'% hecho</span>'+
+      (g.atr?'<span class="chip atrasada" style="border:0">'+g.atr+' atrasadas</span>':'')+'</span></span>'+chev(g.open)+'</button>'+
+      (g.open?'<div style="border-top:1px solid var(--divisor)">'+g.items.map(function(e){return tarjetaEstrategia(plan,e,preview);}).join('')+'</div>':'')+'</section>';
+  }).join(''):'<div class="card" style="padding:24px;text-align:center" class="sec">No hay estrategias con ese estado.</div>';
+  return cab+'<div class="wrap">'+aside+'<main class="col-main">'+barra+lista+'</main></div>';
+}
+function panelPlegable(id,titulo,sub,cuerpo){
+  var on=!!S.ui.paneles[id];
+  return '<section class="card'+(on?' abierto':'')+'"><button class="acc-head" data-a="panel" data-k="'+id+'" aria-expanded="'+on+'"><span style="display:flex;flex-direction:column"><span class="lato" style="font-weight:700;font-size:16px;color:var(--azul)">'+h(titulo)+'</span><span class="small sec">'+h(sub)+'</span></span>'+chev(on)+'</button>'+
+    (on?'<div style="border-top:1px solid var(--divisor)">'+cuerpo+'</div>':'')+'</section>';
+}
+function seccionEst(n,id,titulo,cuerpo,def){
+  var k=n+'-'+id,on=k in S.ui.secc?S.ui.secc[k]:def;
+  return '<div class="card'+(on?' abierto':'')+'"><button class="acc-head" style="min-height:48px;padding:0 14px" data-a="secc" data-k="'+k+'" data-v="'+(on?'0':'1')+'" aria-expanded="'+on+'"><span style="font-weight:700;color:var(--azul)">'+titulo+'</span>'+chev(on)+'</button>'+
+    (on?'<div style="border-top:1px solid var(--gris)">'+cuerpo+'</div>':'')+'</div>';
+}
+// Beneficio de la estrategia (lo define el consultor en el Scanner): ventas, riesgos o costos
+var BENEF={'Incremento de ventas':'<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>','Minimización de riesgos':'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>','Reducción de costos':'<path d="M12 2v20"/><path d="M17 6.5c0-1.9-2.2-3-5-3s-5 1.1-5 3 2.2 2.8 5 3.5 5 1.6 5 3.5-2.2 3-5 3-5-1.1-5-3"/>'};
+function cajaBeneficio(e){
+  if(!e.beneficio){return '';}
+  var ic=BENEF[e.beneficio]||BENEF['Incremento de ventas'];
+  return '<div style="display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--gris);border-left:4px solid var(--celeste);padding:12px 14px">'+
+    '<span style="flex:none;width:40px;height:40px;border-radius:50%;background:var(--celeste);display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ic+'</svg></span>'+
+    '<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-weight:700;color:var(--azul)">'+h(e.beneficio)+(e.beneficio_tipo?': '+h(e.beneficio_tipo):'')+'</span>'+
+    (e.potencial?'<span class="small" style="color:var(--sec)">'+h(e.potencial)+'</span>':'')+'</span></div>';
+}
+function tarjetaEstrategia(plan,e,preview){
+  var on=!!S.ui.abiertas[e.n],k0=plan.resumen.mesIndice;
+  var cab='<button class="acc-head" style="align-items:flex-start;min-height:56px;padding:14px 16px;background:'+(on?'var(--suave)':'#fff')+'" data-a="est" data-n="'+e.n+'" aria-expanded="'+on+'">'+
+    '<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px"><span style="display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center"><span class="eyebrow">N° '+e.n+' · '+h(S.ui.agrupar==='componente'?TRI[e.t].l:e.componente)+'</span><span class="chip '+e.estadoKey+'">'+ESTADO[e.estadoKey]+'</span></span>'+
+    '<span style="font-size:14px;font-weight:600;color:var(--azul)">'+h(e.estrategia)+'</span>'+
+    '<span class="small sec" style="display:flex;flex-wrap:wrap;gap:4px 14px"><span>'+e.done+' de '+e.totalAcc+' acciones</span><span>'+(e.presupuesto>0?'Inversión '+soles(e.presupuesto):'Gestión')+'</span><span>'+h(e.responsable)+'</span></span></span>'+chev(on)+'</button>';
+  if(!on){return '<div id="est-'+e.n+'" style="border-bottom:1px solid var(--gris)">'+cab+'</div>';}
+  var meses='<div class="meses">'+plan.meses.map(function(m,i){var d=i>=e.ini&&i<=e.fin;return '<div class="'+(i===k0?'hoy':'')+'"><i style="'+(d?'background:'+TRI[e.t].c:'')+'"></i>'+h(m.corto.charAt(0))+'</div>';}).join('')+'</div>';
+  var acc='<div style="padding:0 14px">'+e.acciones.map(function(a){
+    return '<div style="display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--gris)"><span class="caja'+(a.hecha?' on':'')+'">'+(a.hecha?IC.check:'')+'</span>'+
+    '<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px"><span style="'+(a.hecha?'color:var(--sec);text-decoration:line-through':'')+'">'+h(a.texto)+'</span>'+
+    (a.hecha?'<span class="small" style="color:var(--celeste-texto);display:flex;gap:6px;align-items:center;word-break:break-all">'+IC.clip+(a.url?'<a href="'+h(a.url)+'" target="_blank" rel="noopener">'+h(a.archivo)+'</a>':h(a.archivo))+' · '+h(a.fecha)+'</span>':
+      (preview?'<span class="small sec">Sin evidencia</span>':'<button class="btn chico" style="align-self:flex-start" data-a="evidencia" data-n="'+e.n+'" data-i="'+a.i+'">'+IC.up+'Subir evidencia y marcar como hecha</button>'))+
+    '</div></div>';}).join('')+'</div>';
+  var serv=e.servicio?'<div style="background:var(--profundo);color:#fff;padding:14px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between">'+
+    '<span style="flex:1 1 220px;display:flex;flex-direction:column;gap:4px"><span class="eyebrow claro">Mercadeando puede hacerlo por ti</span><span class="lato" style="font-weight:700;font-size:16px">'+h(e.servicio)+'</span><span style="font-size:13px;color:var(--plomo)">'+h(e.servicioDesc)+'</span></span>'+
+    (preview?'':'<button class="btn celeste" data-a="consulta" data-n="'+e.n+'" data-m="propuesta">Quiero una propuesta</button>')+'</div>':'';
+  return '<div id="est-'+e.n+'" style="border-bottom:1px solid var(--gris)">'+cab+
+    '<div style="padding:12px 16px 16px;display:flex;flex-direction:column;gap:8px;background:var(--suave)">'+
+    '<span class="small sec">Cronograma · '+TRI[e.t].l+' ('+h(e.ventana)+') · Urgencia '+e.urgencia+' + Impacto '+e.impacto+' = '+e.pond+'</span>'+meses+serv+
+    seccionEst(e.n,'acc','Acciones clave <span class="small sec" style="font-weight:500">· '+e.done+' de '+e.totalAcc+' con evidencia</span>',acc,true)+
+    seccionEst(e.n,'por','¿Por qué esta estrategia?','<p style="margin:0;padding:12px 14px">'+h(e.problematica)+'</p>',false)+
+    cajaBeneficio(e)+
+    seccionEst(e.n,'kpi','¿Cómo sabremos que funcionó? (KPI)','<p style="margin:0;padding:12px 14px">'+h(e.kpi)+'</p>',false)+
+    seccionEst(e.n,'cons','Ten en cuenta al implementar','<p style="margin:0;padding:12px 14px">'+h(e.consideraciones)+'</p>',false)+
+    (preview?'':'<button class="btn sec2" style="width:100%" data-a="consulta" data-n="'+e.n+'">'+IC.chat+'Consultar con Mercadeando sobre esta estrategia</button>')+
+    '</div></div>';
+}
+
+/* ---------- diálogos del cliente ---------- */
+function dlgEvidencia(n,i){
+  var e=S.plan.estrategias.filter(function(x){return x.n===n;})[0],a=e.acciones.filter(function(x){return x.i===i;})[0];
+  capa('<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dT"><span class="eyebrow">Evidencia requerida</span><span id="dT" style="font-weight:600;color:var(--azul);font-size:15px">'+h(a.texto)+'</span>'+
+  '<span class="small sec">Para marcar esta acción como hecha, adjunta una prueba: una foto, un PDF o un documento (acta, cotización, contrato, captura de pantalla). Máximo 10 MB.</span>'+
+  '<label class="btn" style="height:48px">'+IC.cam+'Tomar foto<input type="file" accept="image/*" capture="environment" hidden data-c="archivo" data-n="'+n+'" data-i="'+i+'"></label>'+
+  '<label class="btn sec2" style="height:48px">Subir PDF<input type="file" accept="application/pdf" hidden data-c="archivo" data-n="'+n+'" data-i="'+i+'"></label>'+
+  '<label class="btn sec2" style="height:48px">Subir documento o imagen<input type="file" accept="image/*,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.pdf" hidden data-c="archivo" data-n="'+n+'" data-i="'+i+'"></label>'+
+  '<div id="subiendo"></div><button class="btn sec2" style="border:0" data-a="cerrar">Cancelar</button></div>');
+}
+function dlgConsulta(n,motivo){
+  var e=n?S.plan.estrategias.filter(function(x){return x.n===n;})[0]:null;
+  S.consulta={n:n,motivo:motivo||(e&&e.servicio?'propuesta':'duda')};
+  pintarConsulta(e);
+}
+function pintarConsulta(e){
+  var c=S.consulta;
+  capa('<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="cT"><div style="display:flex;justify-content:space-between;gap:12px"><div><span class="eyebrow">Consultar con Mercadeando</span><div id="cT" style="font-weight:700;color:var(--azul);font-size:16px">'+(e?'N° '+e.n+' · '+h(e.estrategia):'Consulta general sobre mi plan')+'</div></div>'+
+  '<button class="btn sec2" style="border:0;width:44px;padding:0" data-a="cerrar" aria-label="Cerrar">'+IC.x+'</button></div>'+
+  '<span style="font-size:13px;font-weight:600;color:var(--azul)">¿En qué te ayudamos?</span>'+
+  MOTIVOS.map(function(m){var on=c.motivo===m.id;var d=m.id==='propuesta'&&e&&e.servicio?'Propuesta de '+e.servicio+'.':m.d;
+    return '<button data-a="motivo" data-m="'+m.id+'" aria-pressed="'+on+'" style="display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:4px;text-align:left;border:'+(on?'2px solid var(--azul)':'1px solid var(--divisor)')+';background:'+(on?'var(--celeste-bg)':'#fff')+'"><span style="flex:none;width:18px;height:18px;border-radius:9px;margin-top:2px;border:'+(on?'6px solid var(--azul)':'2px solid var(--sec)')+'"></span><span><span style="display:block;font-weight:600;color:var(--azul)">'+m.l+'</span><span class="small sec">'+h(d)+'</span></span></button>';}).join('')+
+  '<div class="campo"><label for="cMsg">Tu mensaje</label><textarea id="cMsg" rows="4" placeholder="Cuéntanos qué necesitas o qué te está frenando.">'+h(c.texto||'')+'</textarea></div>'+
+  '<button class="btn" id="bCons" style="height:48px" data-a="enviarConsulta">Enviar consulta</button>'+
+  (S.plan.whatsapp?'<a class="small" style="text-align:center" href="https://wa.me/'+h(S.plan.whatsapp)+'" target="_blank" rel="noopener">También puedes escribirnos por WhatsApp</a>':'')+'</div>');
+}
+function dlgClave(){
+  capa('<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="kT"><span class="eyebrow">Tu cuenta</span><h2 id="kT" style="font-size:18px;color:var(--azul)">Cambiar contraseña</h2>'+
+  '<div class="campo"><label for="k1">Contraseña actual</label><input id="k1" type="password" autocomplete="current-password"></div>'+
+  '<div class="campo"><label for="k2">Nueva contraseña (mínimo 8 caracteres)</label><input id="k2" type="password" autocomplete="new-password"></div>'+
+  '<button class="btn" data-a="guardarClave" id="bClave">Guardar</button><button class="btn sec2" style="border:0" data-a="cerrar">Cancelar</button></div>');
+}
+
+/* ---------- vista de administrador ---------- */
+function vistaAdmin(){
+  var cs=S.clientes,p=S.panel,a=S.ui.adm,ui=S.ui;
+  var cab='<header class="top"><div class="in"><div style="display:flex;align-items:center;gap:4px 16px;flex-wrap:wrap"><img class="logo" src="'+LOGO+'" alt="Mercadeando" style="width:180px"><span class="eyebrow claro">'+(S.user.rol==='general'?'Administrador general':'Administrador')+'</span></div>'+
+    '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="small" style="color:var(--plomo)">'+h(S.user.nombre)+'</span>'+(S.user.rol==='general'?'<button class="btn ghost chico" data-a="equipo">'+(S.ui.equipo?'Volver a clientes':'Equipo')+'</button>':'')+'<button class="btn ghost chico" data-a="clave">Cambiar mi contraseña</button><button class="btn ghost chico" data-a="salir">Cerrar sesión</button></div></div></header>';
+  var aside='<aside class="card" style="flex:1 1 240px;min-width:0"><button class="acc-head" data-a="adm" data-k="cli" aria-expanded="'+!!a.cli+'"><span style="display:flex;flex-direction:column"><span class="lato" style="font-weight:700;font-size:16px;color:var(--azul)">Clientes ('+cs.length+')</span><span class="small sec">'+(p?'Viendo: '+h(p.cliente.empresa):'Ordenados por atraso')+'</span></span>'+chev(a.cli)+'</button>'+
+    (a.cli?'<div style="border-top:1px solid var(--divisor)">'+cs.map(function(c){var on=c.cliente_id===S.sel;
+      return '<button data-a="selCliente" data-id="'+h(c.cliente_id)+'" style="width:100%;text-align:left;border:0;border-bottom:1px solid var(--divisor);border-left:4px solid '+(on?'var(--azul)':'transparent')+';background:'+(on?'var(--celeste-bg)':'#fff')+';padding:12px 16px;display:flex;flex-direction:column;gap:4px">'+
+      '<span style="display:flex;justify-content:space-between;gap:8px;width:100%"><strong style="color:var(--azul)">'+h(c.empresa)+'</strong>'+(S.user.rol==='general'?'<span class="small sec" style="text-align:right">'+h(c.responsableNombre)+'</span>':'')+'</span>'+
+      '<span class="small sec">'+c.avanceReal+'% de avance · esperado '+c.avanceEsperado+'%'+(c.consultasNuevas?' · <strong style="color:var(--azul)">'+c.consultasNuevas+' consultas nuevas</strong>':'')+'</span></button>';}).join('')+
+      '<div style="padding:16px"><button class="btn" style="width:100%" data-a="nuevoCliente">Nuevo cliente: cargar plan</button></div></div>':'')+'</aside>';
+  if(S.ui.equipo&&S.user.rol==='general'){return cab+'<div class="wrap ancho">'+aside+'<main class="col-main" style="flex:999 1 600px">'+vistaEquipo()+'</main></div>';}
+  if(!p){return cab+'<div class="wrap ancho">'+aside+'<main class="col-main" style="flex:999 1 600px"><div class="card" style="padding:32px;text-align:center"><h2 style="color:var(--azul);font-size:20px">Todavía no hay clientes</h2><p class="sec">Crea el primero con su usuario y el Excel del plan.</p><button class="btn" data-a="nuevoCliente">Nuevo cliente: cargar plan</button></div></main></div>';}
+  var r=p.resumen,es=p.estrategias;
+  var cuenta=function(k){return es.filter(function(e){return e.estadoKey===k;}).length;};
+  var atr=es.filter(function(e){return e.estadoKey==='atrasada';});
+  var nuevas=p.consultas.filter(function(q){return q.estado==='nueva';}).length;
+  var opos=es.filter(function(e){return e.servicio;}).map(function(e){var k0=r.mesIndice;var key=e.estadoKey==='completada'?'hecha':(k0>e.fin?'vencida':(k0>=e.ini?'abierta':'proxima'));return {e:e,key:key};});
+  var activas=opos.filter(function(o){return o.key==='vencida'||o.key==='abierta';}).length;
+  var titulo='<section style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px"><div style="display:flex;flex-direction:column;gap:6px"><span class="eyebrow">Scanner Comercial 360® · Plan de marketing</span>'+
+    '<h1 style="font-weight:900;font-size:32px;line-height:1.15;color:var(--azul)">'+h(p.cliente.empresa)+'</h1><div style="width:56px;height:4px;background:var(--celeste)"></div>'+
+    '<span class="small sec">'+h(r.periodo)+' · mes '+r.mesActual+' de 12'+(p.usuarios[0]&&p.usuarios[0].ultimo?' · último ingreso del cliente: '+h(p.usuarios[0].ultimo):' · el cliente aún no ingresa')+'</span><span class="small sec">Administrador responsable: <strong style="color:var(--azul)">'+h(p.responsableNombre)+'</strong></span></div>'+
+    '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sec2" data-a="preview">Ver como cliente</button><button class="btn" data-a="tab" data-k="accesos">Accesos del cliente</button></div></section>';
+  var kpis='<section class="kpis"><div><span class="small sec">Avance real / esperado</span><span class="num">'+r.avanceReal+'% <small>/ '+r.avanceEsperado+'%</small></span><div class="barra" style="height:6px"><span style="width:'+pct(r.avanceReal)+';background:var(--celeste)"></span><i class="marca" style="left:'+pct(r.avanceEsperado)+'"></i></div></div>'+
+    '<div><span class="small sec">Atrasadas</span><span class="num" style="color:var(--rojo)">'+atr.length+' <small>de '+r.total+'</small></span></div>'+
+    '<div><span class="small sec">Consultas nuevas</span><span class="num">'+nuevas+'</span></div>'+
+    '<div><span class="small sec">Servicios para ofrecer ya</span><span class="num">'+activas+' <small>de '+opos.length+'</small></span></div></section>';
+  var tabs=[['resumen','Resumen',0],['consultas','Consultas',nuevas],['oportunidades','Oportunidades',activas],['cronograma','Cronograma',0],['accesos','Accesos',0]];
+  var nav='<nav class="tabs" aria-label="Secciones">'+tabs.map(function(t){return '<button class="'+(ui.tab===t[0]?'on':'')+'" data-a="tab" data-k="'+t[0]+'"'+(ui.tab===t[0]?' aria-current="page"':'')+'>'+t[1]+(t[2]?'<span class="badge'+(t[0]==='consultas'?' cel':'')+'">'+t[2]+'</span>':'')+'</button>';}).join('')+'</nav>';
+  var cuerpo=ui.tab==='consultas'?tabConsultas(p):ui.tab==='oportunidades'?tabOportunidades(p,opos):ui.tab==='cronograma'?tabCronograma(p,cuenta,opos.length):ui.tab==='accesos'?tabAccesos(p):tabResumen(p,atr,nuevas,activas);
+  return cab+'<div class="wrap ancho">'+aside+'<main class="col-main" style="flex:999 1 600px">'+titulo+kpis+nav+cuerpo+'</main></div>';
+}
+function admPlegable(id,titulo,sub,cuerpo){
+  var on=!!S.ui.adm[id];
+  return '<section class="card"><button class="acc-head" style="min-height:56px" data-a="adm" data-k="'+id+'" aria-expanded="'+on+'"><span style="display:flex;flex-direction:column"><span class="lato" style="font-weight:700;font-size:17px;color:var(--azul)">'+titulo+'</span>'+(sub?'<span class="small sec">'+h(sub)+'</span>':'')+'</span>'+chev(on)+'</button>'+(on?'<div style="border-top:1px solid var(--divisor)">'+cuerpo+'</div>':'')+'</section>';
+}
+function tabResumen(p,atr,nuevas,activas){
+  var r=p.resumen,a=S.ui.adm;
+  var por={};atr.forEach(function(e){(por[e.responsable]=por[e.responsable]||[]).push(e.n);});
+  var resp=Object.keys(por).sort(function(x,y){return por[y].length-por[x].length;});
+  var ultima=p.llamadas[0];
+  var revDetalle=a.rev?'<div style="background:var(--suave);border-top:1px solid var(--gris);padding:14px 16px;display:flex;flex-direction:column;gap:12px">'+
+    '<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;max-width:560px">'+r.cortes.map(function(c){var st=c.estado==='Último envío'?'background:var(--rojo);color:#fff':(c.estado==='Enviado'?'background:var(--azul);color:#fff':'background:var(--gris);color:var(--sec)');return '<div style="padding:8px 4px;text-align:center;'+st+'"><div class="lato" style="font-weight:700;font-size:12px">'+h(c.label)+'</div><div style="font-size:11px">'+h(c.estado)+'</div></div>';}).join('')+'</div>'+
+    '<div class="lista"><span class="small sec">Atrasadas por responsable dentro de la empresa</span>'+(resp.length?resp.map(function(x){return '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;padding:8px 0"><strong style="color:var(--azul)">'+h(x)+'</strong><span class="small sec">'+por[x].length+' · N° '+por[x].join(', ')+'</span></div>';}).join(''):'<div class="sec" style="padding:8px 0">Sin atrasos.</div>')+'</div>'+
+    '<div style="background:#fff;border:1px solid var(--divisor);padding:14px;display:flex;flex-direction:column;gap:10px"><strong style="color:var(--azul)">Agendar la llamada</strong>'+
+    '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end"><div class="campo" style="flex:1 1 200px"><label for="agF">Fecha y hora</label><input id="agF" type="datetime-local"></div><div class="campo" style="flex:2 1 220px"><label for="agN">Tema (opcional)</label><input id="agN" placeholder="Revisión trimestral"></div></div>'+
+    '<label style="display:flex;gap:8px;align-items:center;font-size:13px"><input type="checkbox" id="agC" checked style="width:18px;height:18px"> Invitar también al cliente (le llega la invitación a su correo)</label>'+
+    '<button class="btn sec2" style="align-self:flex-start" data-a="agendar" id="bAg">Agendar en Google Calendar</button><span class="small sec">Se crea el evento con aviso en el celular 30 minutos antes y un correo un día antes.</span></div>'+
+    '<div class="campo"><label for="acu">Acuerdos de la llamada (después de hablar con el cliente)</label><textarea id="acu" rows="3" placeholder="Qué lo frenó y qué se comprometió a hacer antes de la próxima revisión."></textarea></div>'+
+    '<button class="btn" style="align-self:flex-start" data-a="llamada" id="bLl">Registrar llamada</button>'+
+    (p.llamadas.length?'<div class="lista"><span class="small sec">Llamadas anteriores</span>'+p.llamadas.slice(0,5).map(function(l){return '<div style="padding:8px 0;font-size:13px"><strong>'+h(l.fecha)+'</strong> · '+h(l.acuerdos||'(sin notas)')+'</div>';}).join('')+'</div>':'')+'</div>':'';
+  var pend='<section class="card"><div style="padding:16px 16px 8px"><span class="eyebrow">Pendientes de Mercadeando con este cliente</span><h2 style="font-size:19px;color:var(--azul)">Qué hacer hoy</h2></div><div class="lista">'+
+    '<div class="fila-item"><span class="icono" style="background:var(--celeste-bg);color:var(--azul)">'+IC.chat+'</span><span style="flex:1 1 240px"><strong style="color:var(--azul)">'+(nuevas?'Responder '+nuevas+' consultas del cliente':'Sin consultas nuevas')+'</strong><br><span class="small sec">Enviadas desde "Consultar con Mercadeando" en su app</span></span><button class="btn chico" data-a="tab" data-k="consultas">Ver consultas</button></div>'+
+    '<div class="fila-item"><span class="icono" style="background:var(--rojo-bg)">'+IC.tel+'</span><span style="flex:1 1 240px"><strong style="color:var(--azul)">Llamar al cliente'+(r.ultimaRevision?': revisión del '+h(r.ultimaRevision):'')+'</strong><br><span class="small sec">'+atr.length+' estrategias sin las acciones que tocaban'+(ultima?' · última llamada: '+h(ultima.fecha):'')+'</span></span><button class="btn sec2 chico" data-a="adm" data-k="rev" aria-expanded="'+!!a.rev+'">'+(a.rev?'Ocultar detalle':'Ver detalle y registrar')+'</button></div>'+revDetalle+
+    (p.agenda&&p.agenda.length?'<div class="fila-item"><span class="icono" style="background:var(--celeste-bg)">'+IC.cal+'</span><span style="flex:1 1 240px"><strong style="color:var(--azul)">Próxima llamada: '+h(p.agenda[0].fecha)+'</strong><br><span class="small sec">'+h(p.agenda[0].nota||'Llamada de seguimiento')+(p.agenda.length>1?' · y '+(p.agenda.length-1)+' más':'')+'</span></span><button class="btn sec2 chico" data-a="cancelarLlamada" data-id="'+h(p.agenda[0].id)+'">Cancelar llamada</button></div>':'')+
+    '<div class="fila-item"><span class="icono" style="background:var(--profundo)">'+IC.graf+'</span><span style="flex:1 1 240px"><strong style="color:var(--azul)">Ofrecer '+activas+' servicios de Mercadeando</strong><br><span class="small sec">Estrategias con ventana abierta este mes o vencida sin ejecutar</span></span><button class="btn chico" data-a="tab" data-k="oportunidades">Ver oportunidades</button></div></div></section>';
+  var tri=[1,2,3,4].map(function(t){var del=p.estrategias.filter(function(e){return e.t===t;});var d=0,tt=0;del.forEach(function(e){d+=e.done;tt+=e.totalAcc;});var pc=tt?Math.round(d/tt*100):0;var ini=(t-1)*3,k0=r.mesIndice;
+    return '<div class="card" style="display:flex;flex-direction:column"><div style="height:6px;background:'+TRI[t].c+'"></div><div style="padding:12px;display:flex;flex-direction:column;gap:4px"><span style="display:flex;justify-content:space-between"><span class="lato" style="font-weight:900;font-size:18px;color:var(--azul)">'+TRI[t].l+'</span><span class="small sec">'+(k0>ini+2?'Cerrado':(k0>=ini?'En curso':'Próximo'))+'</span></span><span class="small sec">'+h(p.meses[ini].corto+' – '+p.meses[ini+2].corto)+' · ponderado '+TRI[t].p+'</span><span>'+del.length+' estrategias · '+pc+'% hecho</span><div class="barra" style="height:6px"><span style="width:'+pc+'%"></span></div></div></div>';}).join('');
+  var pg=r.total?Math.round(r.nGestion/r.total*100):0;
+  return '<div style="display:flex;flex-direction:column;gap:16px">'+pend+
+    admPlegable('tri','Avance por trimestre','','<div style="padding:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px">'+tri+'</div>')+
+    admPlegable('com','Gestión e inversión',pg+'% gestión · '+(100-pg)+'% inversión · '+soles(r.presupuesto),'<div style="padding:16px">'+r.nGestion+' estrategias de gestión (costo hundido) y '+r.nInversion+' con inversión adicional.</div>')+'</div>';
+}
+function tabConsultas(p){
+  if(!p.consultas.length){return '<div class="card" style="padding:24px;text-align:center" ><span class="sec">El cliente aún no envía consultas.</span></div>';}
+  return '<div style="display:flex;flex-direction:column;gap:12px">'+p.consultas.map(function(q){var on=!!S.ui.adm['q-'+q.id],nueva=q.estado==='nueva';
+    return '<section class="card"><button class="acc-head" style="min-height:64px" data-a="adm" data-k="q-'+h(q.id)+'" aria-expanded="'+on+'"><span style="flex:none;width:10px;height:10px;border-radius:5px;background:'+(nueva?'var(--celeste)':'transparent')+'"></span>'+
+    '<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px"><span style="display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center"><strong style="color:var(--azul)">'+h(q.motivo)+'</strong><span class="chip '+(nueva?'nueva':'pendiente')+'">'+(nueva?'Nueva':'Respondida')+'</span><span class="small sec">'+h(q.fecha)+'</span></span><span class="small sec clamp1">'+h(q.sobre)+'</span></span>'+chev(on)+'</button>'+
+    (on?'<div style="border-top:1px solid var(--gris);padding:14px 16px 16px;display:flex;flex-direction:column;gap:12px;background:var(--suave)"><div style="background:#fff;border-left:4px solid var(--celeste);padding:12px 14px">'+h(q.mensaje)+'</div>'+
+      (q.servicio?'<span style="font-size:13px">Servicio sugerido: <strong style="color:var(--azul)">'+h(q.servicio)+'</strong></span>':'')+
+      (q.respuesta?'<div style="background:#fff;border-left:4px solid var(--azul);padding:12px 14px"><span class="small sec">Respuesta enviada</span><br>'+h(q.respuesta)+'</div>':
+      '<div class="campo"><label for="r-'+h(q.id)+'">Respuesta al cliente (le llega a su correo)</label><textarea id="r-'+h(q.id)+'" rows="3"></textarea></div><div style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn" data-a="responder" data-id="'+h(q.id)+'">Responder</button>'+(q.n?'<button class="btn sec2" data-a="verEst" data-n="'+q.n+'">Ver la estrategia</button>':'')+'</div>')+'</div>':'')+'</section>';}).join('')+'</div>';
+}
+function tabOportunidades(p,opos){
+  var ui=S.ui,filtradas=opos.filter(function(o){return ui.servicio==='todos'||o.e.servicio===ui.servicio;});
+  var orden={vencida:0,abierta:1,proxima:2,hecha:3};
+  var bloques=[['ya','Para ofrecer ya','Ventana abierta este mes o vencida sin ejecutar',['vencida','abierta']],['prox','Próximos avisos','La app avisa el día 1 del mes anterior a cada ventana',['proxima']],['hechas','Ya ejecutadas por el cliente','Sin acción pendiente',['hecha']]];
+  var etiqueta={vencida:['Ventana vencida: ofrecer ya','atrasada'],abierta:['Ventana abierta este mes','curso'],hecha:['El cliente ya la ejecutó','pendiente']};
+  var html='<div class="card" style="padding:14px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between"><span class="small sec" style="flex:1 1 300px">La app avisa por correo a Mercadeando el día 1 del mes anterior a que empiece cada estrategia que puede ejecutar, para preparar la propuesta a tiempo.</span>'+
+    '<div class="campo" style="flex:0 1 280px"><label for="sSv">Filtrar por servicio</label><select id="sSv" data-c="servicio"><option value="todos">Todos los servicios</option>'+p.servicios.map(function(s){return '<option'+(ui.servicio===s.nombre?' selected':'')+'>'+h(s.nombre)+'</option>';}).join('')+'</select></div></div>';
+  var hay=false;
+  bloques.forEach(function(b){
+    var items=filtradas.filter(function(o){return b[3].indexOf(o.key)>=0;}).sort(function(x,y){return orden[x.key]-orden[y.key]||x.e.n-y.e.n;});
+    if(!items.length){return;}hay=true;
+    if(!('op-'+b[0] in S.ui.adm)){S.ui.adm['op-'+b[0]]=b[0]!=='hechas';}
+    html+=admPlegable('op-'+b[0],h(b[1])+' <span class="sec" style="font-weight:400;font-size:14px">('+items.length+')</span>',b[2],'<div style="padding:0 16px" class="lista">'+items.map(function(o){var e=o.e,et=o.key==='proxima'?['Aviso el '+e.aviso,'pendiente']:etiqueta[o.key];
+      return '<div style="display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:14px 0"><div style="flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:4px"><span style="display:flex;flex-wrap:wrap;gap:6px 10px"><span class="chip completada">'+h(e.servicio)+'</span><span class="chip '+et[1]+'">'+h(et[0])+'</span></span>'+
+      '<strong style="color:var(--azul)">N° '+e.n+' · '+h(e.estrategia)+'</strong><span class="small sec">Ventana: '+h(e.ventana)+' · '+(e.presupuesto>0?'presupuesto del plan '+soles(e.presupuesto):'sin presupuesto asignado')+' · avance '+e.done+'/'+e.totalAcc+'</span></div>'+
+      (o.key==='hecha'?'':(e.ofrecida?'<span class="small" style="font-weight:600;color:var(--celeste-texto)">Ofrecida el '+h(e.ofrecida)+'</span>':'<button class="btn sec2 chico" data-a="ofrecer" data-n="'+e.n+'">Marcar como ofrecida</button>'))+'</div>';}).join('')+'</div>');
+  });
+  if(!hay){html+='<div class="card" style="padding:24px;text-align:center"><span class="sec">'+(opos.length?'Ninguna estrategia corresponde a ese servicio.':'Aún no asignaste servicios a las estrategias. Hazlo desde la pestaña Cronograma.')+'</span></div>';}
+  html+=admPlegable('cat','Servicios de Mercadeando en este plan','Cuántas estrategias puede cubrir cada servicio','<div style="padding:0 16px" class="lista">'+p.servicios.map(function(s){var ns=opos.filter(function(o){return o.e.servicio===s.nombre;}).map(function(o){return o.e.n;});
+    return '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:12px 0"><span style="flex:1 1 300px"><strong style="color:var(--azul)">'+h(s.nombre)+'</strong><br><span class="small sec">'+h(s.desc)+'</span></span><span style="font-size:13px">'+(ns.length?ns.length+' · N° '+ns.join(', '):'Sin estrategias en este plan')+'</span></div>';}).join('')+'</div>');
+  return '<div style="display:flex;flex-direction:column;gap:12px">'+html+'</div>';
+}
+function tabCronograma(p,cuenta,nMerc){
+  var ui=S.ui,r=p.resumen,k0=r.mesIndice;
+  var defs=[['todas','Todas',p.estrategias.length],['atrasada','Atrasadas',cuenta('atrasada')],['curso','En curso',cuenta('curso')],['completada','Completadas',cuenta('completada')],['pendiente','Por iniciar',cuenta('pendiente')],['merc','Con servicio Mercadeando',nMerc]];
+  var filas=p.estrategias.filter(function(e){return ui.filtro==='todas'||(ui.filtro==='merc'?!!e.servicio:e.estadoKey===ui.filtro);});
+  function detalle(e){
+    return '<div style="background:var(--suave);padding:12px 16px 16px;display:flex;flex-wrap:wrap;gap:16px 32px"><div style="flex:2 1 380px" class="lista"><span class="small sec">Acciones y evidencias</span>'+e.acciones.map(function(a){return '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:8px 0"><span style="flex:1 1 240px;font-size:13px">'+h(a.texto)+'</span><span class="small">'+(a.hecha?(a.url?'<a href="'+h(a.url)+'" target="_blank" rel="noopener">'+h(a.archivo)+'</a>':h(a.archivo))+' · '+h(a.fecha):'<span class="sec">Sin evidencia</span>')+'</span></div>';}).join('')+'</div>'+
+    '<div style="flex:1 1 240px;display:flex;flex-direction:column;gap:12px"><div><span class="small sec">KPI</span><br><span style="font-size:13px">'+h(e.kpi)+'</span></div>'+
+    '<div class="campo"><label for="sv-'+e.n+'">Servicio de Mercadeando que puede ejecutarla</label><select id="sv-'+e.n+'" data-c="asignar" data-n="'+e.n+'"><option value="">Ninguno (la ejecuta el cliente)</option>'+p.servicios.map(function(s){return '<option'+(e.servicio===s.nombre?' selected':'')+'>'+h(s.nombre)+'</option>';}).join('')+'</select></div></div></div>';
+  }
+  var cab='<div class="grid cab"><span>N°</span><span>Estrategia</span><span>Responsable</span><span>Presup.</span><span class="celdas" style="font-size:10px;text-align:center">'+p.meses.map(function(m,i){return '<span style="'+(i===k0?'color:var(--celeste)':'')+'">'+h(m.corto)+'</span>';}).join('')+'</span><span>Evid.</span><span>Estado</span><span></span></div>';
+  var tabla='<div class="tabla solo-ancho"><div style="min-width:980px">'+cab+filas.map(function(e){var on=!!S.ui.adm['f-'+e.n];
+    return '<div style="border-bottom:1px solid var(--divisor)"><button class="fila grid" style="background:'+(on?'var(--suave)':'#fff')+'" data-a="adm" data-k="f-'+e.n+'" aria-expanded="'+on+'"><span class="lato" style="font-weight:700;color:var(--azul)">'+e.n+'</span>'+
+    '<span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="display:flex;flex-wrap:wrap;gap:6px"><span class="eyebrow" style="font-size:10px">'+h(e.componente)+'</span>'+(e.servicio?'<span class="chip oscuro" style="font-size:10px">'+h(e.servicio)+'</span>':'')+'</span><span class="clamp2">'+h(e.estrategia)+'</span></span>'+
+    '<span class="small sec">'+h(e.responsable)+'</span><span class="small" style="font-weight:600">'+(e.presupuesto>0?soles(e.presupuesto):'Gestión')+'</span>'+
+    '<span class="celdas">'+p.meses.map(function(m,i){var d=i>=e.ini&&i<=e.fin;return '<i style="'+(d?'background:'+TRI[e.t].c+';':'')+(d&&i<k0?'opacity:.55;':'')+(i===k0?'box-shadow:inset 0 0 0 2px #003764':'')+'"></i>';}).join('')+'</span>'+
+    '<span class="small sec">'+e.done+'/'+e.totalAcc+'</span><span><span class="chip '+e.estadoKey+'">'+ESTADO[e.estadoKey]+'</span></span>'+chev(on)+'</button>'+(on?detalle(e):'')+'</div>';}).join('')+'</div></div>';
+  var tarjetas='<div class="solo-angosto">'+filas.map(function(e){var on=!!S.ui.adm['f-'+e.n];
+    return '<div style="border-top:1px solid var(--divisor)"><button class="acc-head" style="align-items:flex-start" data-a="adm" data-k="f-'+e.n+'" aria-expanded="'+on+'"><span style="flex:none;width:4px;align-self:stretch;background:'+TRI[e.t].c+'"></span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px"><span style="display:flex;flex-wrap:wrap;gap:6px 10px"><span class="eyebrow">N° '+e.n+' · '+TRI[e.t].l+'</span><span class="chip '+e.estadoKey+'">'+ESTADO[e.estadoKey]+'</span></span><strong style="color:var(--azul)">'+h(e.estrategia)+'</strong>'+
+    '<span class="small sec" style="display:flex;flex-wrap:wrap;gap:4px 12px"><span>'+e.done+'/'+e.totalAcc+' con evidencia</span><span>'+(e.presupuesto>0?soles(e.presupuesto):'Gestión')+'</span><span>'+h(e.responsable)+'</span></span>'+(e.servicio?'<span class="chip oscuro" style="align-self:flex-start">'+h(e.servicio)+'</span>':'')+'</span>'+chev(on)+'</button>'+(on?detalle(e):'')+'</div>';}).join('')+'</div>';
+  var ley='<div style="padding:12px 16px;display:flex;flex-wrap:wrap;gap:8px 16px;border-top:1px solid var(--divisor)" class="small sec">'+[1,2,3,4].map(function(t){return '<span style="display:flex;gap:6px;align-items:center"><i style="width:12px;height:12px;background:'+TRI[t].c+';display:inline-block"></i>'+TRI[t].l+' · '+TRI[t].p+'</span>';}).join('')+'<span>Atenuado: mes pasado · recuadro: mes actual</span></div>';
+  return '<section class="card"><div class="filtros">'+defs.map(function(d){return '<button class="'+(ui.filtro===d[0]?'on':'')+'" data-a="filtro" data-k="'+d[0]+'">'+d[1]+' <span style="opacity:.75">'+d[2]+'</span></button>';}).join('')+'</div>'+tabla+tarjetas+ley+'</section>';
+}
+function vistaEquipo(){
+  var ad=S.admins;
+  if(!ad){return '<div class="cargando"><div class="spinner"></div>Cargando equipo…</div>';}
+  return '<section style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px"><div><span class="eyebrow">Administrador general</span><h1 style="font-weight:900;font-size:30px;color:var(--azul)">Equipo de Mercadeando</h1><div style="width:56px;height:4px;background:var(--celeste);margin-top:6px"></div></div><button class="btn" data-a="nuevoAdmin">Nuevo administrador</button></section>'+
+  '<section class="card"><div class="lista">'+ad.map(function(a){var yo=a.usuario===S.user.usuario;
+    return '<div class="fila-item" style="'+(a.activo?'':'opacity:.6')+'"><span style="flex:1 1 260px"><strong style="color:var(--azul)">'+h(a.nombre)+'</strong> <span class="chip '+(a.rol==='general'?'completada':'curso')+'">'+(a.rol==='general'?'General':'Administrador')+'</span>'+(a.activo?'':' <span class="chip pendiente">Desactivado</span>')+
+    '<br><span class="small sec">'+h(a.usuario)+' · '+(a.clientes.length?a.clientes.length+' clientes: '+h(a.clientes.join(', ')):'sin clientes')+' · '+(a.ultimo?'último ingreso '+h(a.ultimo):'aún no ingresa')+'</span></span>'+
+    '<span style="display:flex;gap:8px;flex-wrap:wrap">'+(yo?'':'<button class="btn sec2 chico" data-a="dlgClaveCliente" data-u="'+h(a.usuario)+'">Cambiar contraseña</button><button class="btn sec2 chico" data-a="activarAdmin" data-u="'+h(a.usuario)+'" data-v="'+(a.activo?'0':'1')+'">'+(a.activo?'Desactivar':'Activar')+'</button>')+'</span></div>';}).join('')+'</div></section>'+
+  '<span class="small sec">Cada administrador ve solo sus clientes. Para cambiar el responsable de un cliente, ábrelo y ve a la pestaña Accesos.</span>';
+}
+function tabAccesos(p){
+  var reasignar=p.esGeneral?'<section class="card" style="padding:16px;display:flex;flex-direction:column;gap:10px"><h2 style="font-size:17px;color:var(--azul)">Administrador responsable</h2><span class="small sec">Solo él (y el administrador general) ve este cliente y recibe sus avisos.</span>'+
+    '<div class="campo" style="max-width:360px"><label for="sResp">Asignado a</label><select id="sResp" data-c="reasignar">'+p.admins.map(function(a){return '<option value="'+h(a.usuario)+'"'+(a.usuario===p.responsable?' selected':'')+'>'+h(a.nombre)+' ('+h(a.usuario)+')</option>';}).join('')+'</select></div></section>':'';
+  return '<div style="display:flex;flex-direction:column;gap:12px">'+reasignar+'<section class="card"><div style="padding:16px 16px 8px"><span class="eyebrow">Accesos del cliente</span><h2 style="font-size:19px;color:var(--azul)">Usuarios de '+h(p.cliente.empresa)+'</h2></div><div class="lista">'+
+    p.usuarios.map(function(u){return '<div class="fila-item"><span style="flex:1 1 240px"><strong style="color:var(--azul)">'+h(u.usuario)+'</strong><br><span class="small sec">'+h(u.nombre)+(u.correo?' · '+h(u.correo):'')+' · '+(u.ultimo?'último ingreso '+h(u.ultimo):'aún no ingresa')+'</span></span><button class="btn sec2 chico" data-a="dlgClaveCliente" data-u="'+h(u.usuario)+'">Cambiar contraseña</button></div>';}).join('')+
+    '</div></section><section class="card" style="padding:16px;display:flex;flex-direction:column;gap:10px"><h2 style="font-size:17px;color:var(--azul)">Actualizar el plan desde Excel</h2><span class="small sec">Reemplaza las estrategias con un nuevo Excel del Scanner. Las evidencias ya subidas se conservan si el número de estrategia y de acción no cambia.</span>'+
+    '<label class="btn sec2" style="align-self:flex-start">Elegir Excel (.xlsx)<input type="file" hidden accept=".xlsx,.xls" data-c="reemplazar"></label><div id="estadoReemplazo" class="small sec"></div></section></div>';
+}
+function dlgNuevoCliente(){
+  var hoy=new Date(),v=hoy.getFullYear()+'-'+('0'+(hoy.getMonth()+1)).slice(-2);
+  capa('<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="nT" style="max-width:560px"><span class="eyebrow">Nuevo cliente</span><h2 id="nT" style="font-size:19px;color:var(--azul)">Crear acceso y cargar su plan</h2>'+
+  '<div class="campo"><label for="nE">Empresa</label><input id="nE" placeholder="Nii Biri"></div>'+
+  '<div class="campo"><label for="nI">Mes de inicio del plan (el primer mes del cronograma)</label><input id="nI" type="month" value="'+v+'"></div>'+
+  (S.user.rol==='general'&&S.admins?'<div class="campo"><label for="nR">Administrador responsable</label><select id="nR">'+S.admins.filter(function(a){return a.activo;}).map(function(a){return '<option value="'+h(a.usuario)+'"'+(a.usuario===S.user.usuario?' selected':'')+'>'+h(a.nombre)+' ('+h(a.usuario)+')</option>';}).join('')+'</select></div>':'')+
+  '<div class="campo"><label for="nU">Usuario del cliente (sin espacios)</label><input id="nU" placeholder="niibiri" autocapitalize="none"></div>'+
+  '<div class="campo"><label for="nN">Nombre del contacto</label><input id="nN"></div>'+
+  '<div class="campo"><label for="nC">Correo del contacto (recibe las respuestas)</label><input id="nC" type="email"></div>'+
+  '<div class="campo"><label for="nP">Contraseña del cliente (mínimo 8 caracteres; si la dejas vacía, la app genera una)</label><div style="display:flex;gap:8px"><input id="nP" type="password" autocomplete="new-password" style="flex:1"><button class="btn sec2 chico" type="button" data-a="verClave" data-k="nP">Mostrar</button></div></div>'+
+  '<div class="campo"><label for="nX">Excel del plan (formato PDMK del Scanner)</label><input id="nX" type="file" accept=".xlsx,.xls"></div>'+
+  '<div id="nRes"></div><button class="btn" id="bNuevo" data-a="crearCliente">Crear cliente</button><button class="btn sec2" style="border:0" data-a="cerrar">Cancelar</button></div>');
+}
+
+/* ---------- eventos ---------- */
+var A = {
+  fondoCapa:function(el,ev){if(ev.target===el&&!document.querySelector('[data-bloqueo]')){capa('');}},
+  cerrar:function(){capa('');},
+  menu:function(){S.ui.menu=!S.ui.menu;render();},
+  salir:function(){api('salir',S.token).catch(function(){});S.token=null;S.user=null;S.plan=null;S.panel=null;S.sel=null;S.preview=false;S.ui.menu=false;guardarToken(null);render();},
+  panel:function(el){var k=el.dataset.k;S.ui.paneles[k]=!S.ui.paneles[k];render();},
+  grupo:function(el){S.ui.grupos[el.dataset.k]=el.dataset.v==='1';render();},
+  est:function(el){var n=Number(el.dataset.n);S.ui.abiertas[n]=!S.ui.abiertas[n];render();},
+  secc:function(el){S.ui.secc[el.dataset.k]=el.dataset.v==='1';render();},
+  alternarTodo:function(el){var v=el.dataset.v==='1';var plan=S.plan||S.panel;var g={};
+    ['1','2','3','4'].concat(plan.estrategias.map(function(e){return e.componente;}),plan.estrategias.map(function(e){return e.responsable;})).forEach(function(k){g[S.ui.agrupar+':'+k]=v;});
+    S.ui.grupos=g;S.ui.abiertas={};render();},
+  irA:function(el){var n=Number(el.dataset.n),plan=S.plan||S.panel,e=plan.estrategias.filter(function(x){return x.n===n;})[0];
+    var k=S.ui.agrupar==='trimestre'?String(e.t):(S.ui.agrupar==='componente'?e.componente:e.responsable);
+    S.ui.grupos[S.ui.agrupar+':'+k]=true;S.ui.abiertas[n]=true;S.ui.mostrar='todas';render();
+    var d=document.getElementById('est-'+n);if(d){d.scrollIntoView({behavior:'smooth',block:'start'});}},
+  evidencia:function(el){dlgEvidencia(Number(el.dataset.n),Number(el.dataset.i));},
+  consulta:function(el){S.ui.menu=false;render();dlgConsulta(el.dataset.n?Number(el.dataset.n):null,el.dataset.m);},
+  motivo:function(el){var t=document.getElementById('cMsg');S.consulta.texto=t?t.value:'';S.consulta.motivo=el.dataset.m;
+    pintarConsulta(S.consulta.n?S.plan.estrategias.filter(function(x){return x.n===S.consulta.n;})[0]:null);},
+  enviarConsulta:function(){var t=document.getElementById('cMsg').value,b=document.getElementById('bCons');if(!t.trim()){avisar('Escribe tu mensaje.',true);return;}
+    b.disabled=true;b.textContent='Enviando…';
+    api('enviarConsulta',S.token,S.consulta.n,S.consulta.motivo,t).then(function(){
+      capa('<div class="dialog" role="dialog" aria-modal="true"><div style="width:48px;height:48px;border-radius:24px;background:var(--azul);display:flex;align-items:center;justify-content:center">'+IC.check.replace('width="14" height="14"','width="24" height="24"')+'</div><strong style="font-size:16px;color:var(--azul)">Consulta enviada</strong><span>Tu consultor de Mercadeando la recibió y te responderá por correo.</span><button class="btn" data-a="cerrar">Volver a mi plan</button></div>');
+    }).catch(function(e){b.disabled=false;b.textContent='Enviar consulta';avisar(e.message,true);});},
+  clave:function(){S.ui.menu=false;render();dlgClave();},
+  guardarClave:function(){var b=document.getElementById('bClave');b.disabled=true;
+    api('cambiarClave',S.token,document.getElementById('k1').value,document.getElementById('k2').value).then(function(){capa('');avisar('Contraseña actualizada.');}).catch(function(e){b.disabled=false;avisar(e.message,true);});},
+  // administrador
+  adm:function(el){var k=el.dataset.k;S.ui.adm[k]=!S.ui.adm[k];render();},
+  tab:function(el){S.ui.tab=el.dataset.k;render();},
+  filtro:function(el){S.ui.filtro=el.dataset.k;render();},
+  selCliente:function(el){S.sel=el.dataset.id;S.ui.tab='resumen';cargando();api('obtenerPanel',S.token,S.sel).then(function(p){S.panel=p;render();}).catch(function(e){render();avisar(e.message,true);});},
+  preview:function(){S.preview=true;S.ui.grupos={};S.ui.abiertas={};render();window.scrollTo(0,0);},
+  salirPreview:function(){S.preview=false;render();window.scrollTo(0,0);},
+  bajarInforme:function(el){
+    if(el.dataset.ocupado){return;}el.dataset.ocupado='1';
+    var et=el.querySelector('span:last-child'),antes=et?et.textContent:'';if(et){et.textContent='Preparando…';}
+    var plan=S.preview?S.panel:S.plan;
+    api('descargarInforme',S.token,plan&&plan.cliente?plan.cliente.cliente_id:null,el.dataset.id).then(function(r){
+      var bin=atob(r.base64),b=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++){b[i]=bin.charCodeAt(i);}
+      var url=URL.createObjectURL(new Blob([b],{type:r.mime||'application/octet-stream'})),a=document.createElement('a');
+      a.href=url;a.download=r.nombre||'informe.docx';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(url);a.remove();},4000);
+    }).catch(function(e){avisar(e.message,true);}).finally(function(){delete el.dataset.ocupado;if(et){et.textContent=antes;}});
+  },
+  llamada:function(){var b=document.getElementById('bLl');b.disabled=true;api('registrarLlamada',S.token,S.sel,document.getElementById('acu').value).then(function(p){S.panel=p;S.ui.adm.rev=false;render();avisar('Llamada registrada.');}).catch(function(e){b.disabled=false;avisar(e.message,true);});},
+  ofrecer:function(el){el.disabled=true;api('marcarOfrecida',S.token,S.sel,Number(el.dataset.n)).then(function(p){S.panel=p;render();}).catch(function(e){el.disabled=false;avisar(e.message,true);});},
+  responder:function(el){var id=el.dataset.id,t=document.getElementById('r-'+id).value;if(!t.trim()){avisar('Escribe la respuesta.',true);return;}el.disabled=true;
+    api('responderConsulta',S.token,id,t).then(function(p){S.panel=p;refrescarClientes();render();avisar('Respuesta enviada al cliente.');}).catch(function(e){el.disabled=false;avisar(e.message,true);});},
+  verEst:function(el){S.ui.tab='cronograma';S.ui.filtro='todas';S.ui.adm['f-'+el.dataset.n]=true;render();},
+  nuevoCliente:function(){dlgNuevoCliente();},
+  crearCliente:function(){var b=document.getElementById('bNuevo'),f=document.getElementById('nX').files[0];
+    var datos={empresa:document.getElementById('nE').value,inicioPlan:document.getElementById('nI').value,usuario:document.getElementById('nU').value,nombre:document.getElementById('nN').value,correo:document.getElementById('nC').value,clave:document.getElementById('nP').value,responsable:document.getElementById('nR')?document.getElementById('nR').value:''};
+    if(datos.clave&&datos.clave.length<8){avisar('La contraseña debe tener al menos 8 caracteres.',true);return;}
+    if(!datos.empresa||!datos.usuario||!datos.inicioPlan){avisar('Completa empresa, mes de inicio y usuario.',true);return;}
+    b.disabled=true;b.textContent='Creando… (puede tardar unos segundos)';
+    (f?leerArchivo(f):Promise.resolve(null)).then(function(b64){return api('crearCliente',S.token,datos,f?f.name:'',b64);}).then(function(r){
+      S.sel=r.cliente_id;
+      capa('<div class="dialog" role="dialog" aria-modal="true" data-bloqueo="1"><span class="eyebrow">Cliente creado</span><h2 style="font-size:19px;color:var(--azul)">'+h(datos.empresa)+'</h2><span>Se cargaron '+r.estrategias+' estrategias. Entrégale estos datos al cliente; la contraseña no se vuelve a mostrar aquí.</span>'+
+      '<div style="background:var(--gris);padding:14px;font-size:15px"><div>Usuario: <strong>'+h(r.usuario)+'</strong></div><div>Contraseña: <strong style="font-family:monospace;font-size:16px">'+h(r.clave)+'</strong></div></div><button class="btn" data-a="cerrarYRecargar">Listo</button></div>');
+    }).catch(function(e){b.disabled=false;b.textContent='Crear cliente';avisar(e.message,true);});},
+  cerrarYRecargar:function(){capa('');cargarDatos();},
+  equipo:function(){S.ui.equipo=!S.ui.equipo;if(S.ui.equipo){api('listarAdmins',S.token).then(function(a){S.admins=a;render();}).catch(function(e){avisar(e.message,true);});}render();},
+  agendar:function(el){var f=document.getElementById('agF').value;if(!f){avisar('Elige la fecha y la hora.',true);return;}el.disabled=true;el.textContent='Agendando…';
+    api('agendarLlamada',S.token,S.sel,f,document.getElementById('agC').checked,document.getElementById('agN').value).then(function(p){S.panel=p;render();avisar('Llamada agendada en Google Calendar.');}).catch(function(e){el.disabled=false;el.textContent='Agendar en Google Calendar';avisar(e.message,true);});},
+  cancelarLlamada:function(el){if(!confirmar('¿Cancelar esta llamada? Se borra el evento del calendario.')){return;}el.disabled=true;api('cancelarLlamada',S.token,el.dataset.id).then(function(p){S.panel=p;render();avisar('Llamada cancelada.');}).catch(function(e){el.disabled=false;avisar(e.message,true);});},
+  nuevoAdmin:function(){
+    capa('<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="naT"><span class="eyebrow">Equipo de Mercadeando</span><h2 id="naT" style="font-size:19px;color:var(--azul)">Nuevo administrador</h2>'+
+    '<div class="campo"><label for="aN">Nombre</label><input id="aN"></div><div class="campo"><label for="aC">Correo (será su usuario y ahí le llegan los avisos)</label><input id="aC" type="email" autocapitalize="none"></div>'+
+    '<div class="campo"><label for="aP">Contraseña (mínimo 8 caracteres; vacía = la app genera una)</label><div style="display:flex;gap:8px"><input id="aP" type="password" autocomplete="new-password" style="flex:1"><button class="btn sec2 chico" type="button" data-a="verClave" data-k="aP">Mostrar</button></div></div>'+
+    '<label style="display:flex;gap:8px;align-items:center;font-size:13px"><input type="checkbox" id="aG" style="width:18px;height:18px"> Es administrador general (ve y edita todos los clientes)</label>'+
+    '<button class="btn" id="bNA" data-a="crearAdmin">Crear administrador</button><button class="btn sec2" style="border:0" data-a="cerrar">Cancelar</button></div>');},
+  crearAdmin:function(el){var c=document.getElementById('aC').value.trim(),pw=document.getElementById('aP').value;if(c.indexOf('@')<0){avisar('Escribe un correo válido.',true);return;}if(pw&&pw.length<8){avisar('La contraseña debe tener al menos 8 caracteres.',true);return;}el.disabled=true;
+    api('crearAdmin',S.token,{usuario:c,correo:c,nombre:document.getElementById('aN').value,clave:pw,general:document.getElementById('aG').checked}).then(function(r){
+      api('listarAdmins',S.token).then(function(a){S.admins=a;render();});
+      capa('<div class="dialog" role="dialog" aria-modal="true" data-bloqueo="1"><span class="eyebrow">Administrador creado</span><div style="background:var(--gris);padding:14px;font-size:15px"><div>Usuario: <strong>'+h(r.usuario)+'</strong></div><div>Contraseña: <strong style="font-family:monospace;font-size:16px">'+h(r.clave)+'</strong></div></div><span class="small sec">Entrégasela. Puede cambiarla desde "Cambiar mi contraseña".</span><button class="btn" data-a="cerrar">Listo</button></div>');
+    }).catch(function(e){el.disabled=false;avisar(e.message,true);});},
+  activarAdmin:function(el){el.disabled=true;api('activarUsuario',S.token,el.dataset.u,el.dataset.v==='1').then(function(a){S.admins=a;render();}).catch(function(e){el.disabled=false;avisar(e.message,true);});},
+  verClave:function(el){var i=document.getElementById(el.dataset.k);i.type=i.type==='password'?'text':'password';el.textContent=i.type==='password'?'Mostrar':'Ocultar';},
+  dlgClaveCliente:function(el){var u=el.dataset.u;
+    capa('<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="ccT"><span class="eyebrow">Accesos</span><h2 id="ccT" style="font-size:18px;color:var(--azul)">Cambiar la contraseña de '+h(u)+'</h2>'+
+    '<div class="campo"><label for="ccP">Nueva contraseña (mínimo 8 caracteres)</label><div style="display:flex;gap:8px"><input id="ccP" type="password" autocomplete="new-password" style="flex:1"><button class="btn sec2 chico" type="button" data-a="verClave" data-k="ccP">Mostrar</button></div></div>'+
+    '<span class="small sec">La contraseña actual dejará de funcionar. Si prefieres, deja el campo vacío y la app genera una.</span>'+
+    '<button class="btn" id="bCC" data-a="guardarClaveCliente" data-u="'+h(u)+'">Guardar contraseña</button><button class="btn sec2" style="border:0" data-a="cerrar">Cancelar</button></div>');},
+  guardarClaveCliente:function(el){var v=document.getElementById('ccP').value;if(v&&v.length<8){avisar('La contraseña debe tener al menos 8 caracteres.',true);return;}el.disabled=true;
+    api('restablecerClave',S.token,el.dataset.u,v).then(function(r){
+      capa('<div class="dialog" role="dialog" aria-modal="true" data-bloqueo="1"><span class="eyebrow">Contraseña actualizada</span><div style="background:var(--gris);padding:14px;font-size:15px"><div>Usuario: <strong>'+h(r.usuario)+'</strong></div><div>Contraseña: <strong style="font-family:monospace;font-size:16px">'+h(r.clave)+'</strong></div></div><span class="small sec">Entrégasela a la persona. No se vuelve a mostrar.</span><button class="btn" data-a="cerrar">Listo</button></div>');
+    }).catch(function(e){el.disabled=false;avisar(e.message,true);});},
+  resetClave:function(el){if(!confirmar('¿Generar una nueva contraseña para '+el.dataset.u+'? La actual dejará de funcionar.')){return;}el.disabled=true;
+    api('restablecerClave',S.token,el.dataset.u).then(function(r){el.disabled=false;
+      capa('<div class="dialog" role="dialog" aria-modal="true" data-bloqueo="1"><span class="eyebrow">Nueva contraseña</span><div style="background:var(--gris);padding:14px;font-size:15px"><div>Usuario: <strong>'+h(r.usuario)+'</strong></div><div>Contraseña: <strong style="font-family:monospace;font-size:16px">'+h(r.clave)+'</strong></div></div><span class="small sec">Anótala ahora: no se vuelve a mostrar.</span><button class="btn" data-a="cerrar">Listo</button></div>');
+    }).catch(function(e){el.disabled=false;avisar(e.message,true);});}
+};
+function confirmar(t){try{return window.confirm(t);}catch(e){return true;}}
+function refrescarClientes(){api('listarClientes',S.token).then(function(cs){S.clientes=cs;render();}).catch(function(){});}
+document.addEventListener('click',function(ev){
+  var el=ev.target.closest('[data-a]');if(!el){if(S.ui.menu&&!ev.target.closest('.menu')){S.ui.menu=false;render();}return;}
+  var f=A[el.dataset.a];if(f){if(el.tagName==='A'&&el.dataset.a!=='irA'){ev.preventDefault();}f(el,ev);}
+});
+document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&document.getElementById('capa').innerHTML&&!document.querySelector('[data-bloqueo]')){capa('');}});
+document.addEventListener('change',function(ev){
+  var el=ev.target,c=el.dataset&&el.dataset.c;if(!c){return;}
+  if(c==='agrupar'){S.ui.agrupar=el.value;S.ui.grupos={};render();}
+  else if(c==='mostrar'){S.ui.mostrar=el.value;render();}
+  else if(c==='servicio'){S.ui.servicio=el.value;render();}
+  else if(c==='reasignar'){el.disabled=true;api('reasignarCliente',S.token,S.sel,el.value).then(function(p){S.panel=p;refrescarClientes();avisar('Cliente reasignado.');}).catch(function(e){el.disabled=false;avisar(e.message,true);});}
+  else if(c==='asignar'){el.disabled=true;api('asignarServicio',S.token,S.sel,Number(el.dataset.n),el.value).then(function(p){S.panel=p;render();avisar('Servicio actualizado.');}).catch(function(e){el.disabled=false;avisar(e.message,true);});}
+  else if(c==='archivo'){
+    var f=el.files[0];if(!f){return;}
+    if(f.size>10*1024*1024){avisar('El archivo supera los 10 MB.',true);return;}
+    var n=Number(el.dataset.n),i=Number(el.dataset.i);
+    document.getElementById('subiendo').innerHTML='<div class="cargando" style="padding:12px"><div class="spinner"></div>Subiendo '+h(f.name)+'…</div>';
+    document.querySelectorAll('.dialog label').forEach(function(l){l.style.pointerEvents='none';l.style.opacity='.5';});
+    leerArchivo(f).then(function(b64){return api('subirEvidencia',S.token,null,n,i,f.name,f.type,b64);}).then(function(p){
+      S.plan=p;capa('');render();avisar('Evidencia subida. La acción quedó marcada como hecha.');
+    }).catch(function(e){capa('');avisar(e.message,true);});
+  }
+  else if(c==='reemplazar'){
+    var fx=el.files[0];if(!fx){return;}
+    if(!confirmar('¿Reemplazar las estrategias de '+S.panel.cliente.empresa+' con '+fx.name+'?')){el.value='';return;}
+    document.getElementById('estadoReemplazo').textContent='Importando…';
+    leerArchivo(fx).then(function(b64){return api('reemplazarPlan',S.token,S.sel,fx.name,b64);}).then(function(p){S.panel=p;render();avisar('Plan actualizado: '+p.estrategias.length+' estrategias.');}).catch(function(e){avisar(e.message,true);document.getElementById('estadoReemplazo').textContent='';});
+  }
+});
+iniciar();
+</script>
+</body>
+</html>
